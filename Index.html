@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luna Starquill</title>
+<meta name="claude:search" content="A young fantasy writer's website about dragons, cats and magic. Visitors play a star-catching dragon flying game, open story starters in a library, read a choose-your-path adventure with several endings, and write fanfiction. Illustrated night sky with a starry dragon on a hill, turning to dawn further down the page.">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#10143f;--blue:#1d2a78;--teal:#0d4f5c;--rose:#ffb9c6;--peach:#ffd9b8;--ink:#1a1642;--mint:#92f2dc;--pale:#eef0ff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--night);color:var(--pale);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Grenze Gotisch",Georgia,serif;line-height:1.05;margin:0 0 12px;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(38px,6vw,52px)}h3{font-size:28px}p{margin:0 0 14px;max-width:62ch}
+.band{padding:clamp(48px,7vw,88px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+.btn{font:800 17px/1.2 Nunito,sans-serif;min-height:48px;padding:13px 22px;border:0;border-radius:14px;background:var(--mint);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:#fff}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.light :focus-visible{outline-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--night);display:flex;gap:4px 20px;align-items:center;padding:6px max(5vw,16px);overflow-x:auto}
+nav a{color:var(--pale);text-decoration:none;font-weight:600;white-space:nowrap;padding:10px 0;flex:none}nav a:hover{color:var(--mint)}
+nav a:first-child{font:700 25px "Grenze Gotisch",serif;margin-right:auto}
+.hero{position:relative;height:min(780px,92vh);min-height:600px;overflow:hidden;background:linear-gradient(#10143f,#28358f 62%,#7c6fc4)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.say{position:absolute;left:max(5vw,16px);top:13%;width:min(410px,40%);z-index:2}
+.say h1{font-size:clamp(44px,6.2vw,76px)}.say p{font-size:18px}
+.tw{animation:tw 3.5s ease-in-out infinite alternate}@keyframes tw{to{opacity:.25}}
+.tail{transform-origin:178px 640px;animation:sw 2.6s ease-in-out infinite alternate}@keyframes sw{to{transform:rotate(-12deg)}}
+@media(max-width:760px){.say{top:4%;width:auto;right:16px}.say p{max-width:34ch;margin-bottom:12px}.hero{height:760px}}
+</style>
+<nav aria-label="Main"><a href="#top">Luna Starquill</a><a href="#game">Game</a><a href="#library">Library</a><a href="#path">Adventure</a><a href="#fans">Fan stories</a></nav>
+<header class="hero" id="top">
+<div class="say"><h1>Luna Starquill</h1><p>I write stories about dragons, cats and a whole bunch of magic. Climb on. Vesper knows the way.</p><a class="btn" href="#path">Start the adventure</a></div>
+<svg id="scene" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Vesper, a starry night dragon, sits on a hill under a huge moon beside a small cat">
+<defs>
+<linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4059c9"/><stop offset="1" stop-color="#1b1f66"/></linearGradient>
+<linearGradient id="gw" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#5b8be0"/><stop offset="1" stop-color="#2b2f8c"/></linearGradient>
+<linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff6e6"/><stop offset="1" stop-color="#ffc4cb"/></linearGradient>
+<clipPath id="cb"><use href="#bod"/></clipPath>
+</defs>
+<g id="sky" fill="#fff"></g>
+<g id="moon"><circle cx="840" cy="330" r="265" fill="#fff" opacity=".08"/><circle cx="840" cy="330" r="225" fill="url(#gm)"/><g fill="#f3aebd" opacity=".45"><circle cx="700" cy="270" r="26"/><circle cx="745" cy="415" r="40"/><circle cx="985" cy="410" r="24"/><circle cx="668" cy="355" r="12"/></g></g>
+<path d="M0 600C150 520 260 560 390 600S640 520 800 570 1080 500 1200 560V760H0Z" fill="#5a57b0"/>
+<path d="M0 660C200 590 330 650 520 640S900 590 1200 650V760H0Z" fill="#383d92"/>
+<g id="drag" transform="translate(395 32)">
+<g transform="rotate(-20 450 400) translate(-22 6)"><path d="M450 400C460 300 500 200 570 130 640 130 720 160 780 220 730 230 715 260 725 310 680 300 650 320 650 370 610 360 570 380 540 440Z" fill="#2a3796"/></g>
+<path id="bod" d="M372 205C430 230 445 290 432 345 480 372 545 420 562 500 590 565 675 570 712 528 735 498 725 468 700 458 795 440 800 560 730 608 660 650 560 640 480 640L400 640C372 640 372 600 385 560 345 500 348 430 370 380 386 330 380 285 335 262Z" fill="url(#gb)"/>
+<path d="M340 262C383 285 388 330 372 380 350 430 347 500 387 560L400 640H420C424 570 392 520 396 440 400 380 425 320 385 262Z" fill="#a9c9ff" opacity=".85" clip-path="url(#cb)"/>
+<g stroke="#4059c9" stroke-width="3" fill="none" opacity=".7"><path d="M388 312l24-6M382 350l28-2M368 390l33 2M358 430l38 4M357 470l42 4M366 510l40 2M382 550l32-1"/></g>
+<g id="spikes" fill="#92f2dc"></g>
+<path d="M700 458C672 432 690 398 716 392 716 412 738 420 752 440 738 458 722 464 700 458Z" fill="#92f2dc"/>
+<path d="M470 640C440 560 480 505 530 512 590 522 590 610 548 640Z" fill="#2f41a8"/><path d="M462 512C478 494 515 490 545 505" fill="none" stroke="#7fa4f5" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+<path d="M440 640C430 616 460 606 490 612 530 614 556 622 556 640Z" fill="#3b50bd"/>
+<path d="M392 470C384 540 384 590 352 622 344 634 350 640 362 640H436C430 600 452 540 446 480Z" fill="#3a4fbd"/>
+<g fill="#fff6e6"><path d="M350 641l8-13 9 13zM370 641l8-13 9 13zM391 641l8-13 9 13zM441 641l8-13 9 13zM461 641l8-13 9 13zM482 641l8-13 9 13z"/></g>
+<path d="M352 182C370 140 405 112 448 108 425 130 398 160 388 205Z" fill="#cfd8ff"/>
+<path d="M388 215C384 178 344 160 310 176 290 190 262 203 238 212 222 220 222 240 240 246 270 252 300 262 330 274 368 280 394 252 388 215Z" fill="url(#gb)"/>
+<path d="M238 236C265 240 290 246 316 240" fill="none" stroke="#141850" stroke-width="4" stroke-linecap="round"/><path d="M262 241l5 11 6-9zM284 244l5 10 5-10z" fill="#fff"/>
+<ellipse cx="250" cy="221" rx="5" ry="3" fill="#141850"/>
+<path d="M294 199C304 186 326 186 334 202 322 212 304 211 294 199Z" fill="#92f2dc"/><ellipse cx="313" cy="200" rx="4" ry="9" fill="#141850"/><circle cx="310" cy="196" r="2.4" fill="#fff"/>
+<path d="M288 194C300 178 322 176 338 190" fill="none" stroke="#7fa4f5" stroke-width="5" stroke-linecap="round"/>
+<path d="M338 176C372 146 412 134 456 142 424 154 392 172 376 204Z" fill="#fff6e6"/><path d="M376 226C404 214 430 218 446 234 424 236 404 246 382 250Z" fill="#92f2dc"/>
+<g id="wing"><path d="M450 400C460 300 500 200 570 130 640 130 720 160 780 220 730 230 715 260 725 310 680 300 650 320 650 370 610 360 570 380 540 440 510 450 470 440 450 400Z" fill="url(#gw)"/>
+<g fill="none" stroke="#a9c9ff" stroke-linecap="round"><path d="M452 402C462 300 502 200 570 130" stroke-width="12"/><path d="M570 130C650 135 720 165 780 220M570 130C640 175 690 230 725 310M570 130C605 200 635 280 650 370M570 130C570 230 560 330 540 440" stroke-width="4"/></g>
+<path d="M570 130l-14-34 28 24z" fill="#fff6e6"/>
+<g stroke="#fff" stroke-width="1.5" opacity=".8" fill="none"><path d="M500 330L528 270 556 300 590 250 620 290M650 200L690 215 712 250"/></g>
+<g fill="#fff"><circle cx="500" cy="330" r="4"/><circle cx="528" cy="270" r="6"/><circle cx="556" cy="300" r="4"/><circle cx="590" cy="250" r="5"/><circle cx="620" cy="290" r="4"/><circle cx="650" cy="200" r="4"/><circle cx="690" cy="215" r="5"/><circle cx="712" cy="250" r="3"/><circle cx="600" cy="170" r="3"/><circle cx="510" cy="390" r="3"/><circle cx="595" cy="340" r="3"/></g></g>
+<g fill="#fff"><circle cx="420" cy="380" r="3"/><circle cx="450" cy="455" r="4"/><circle cx="600" cy="580" r="4"/><circle cx="650" cy="600" r="3"/><circle cx="700" cy="575" r="4"/><circle cx="748" cy="530" r="3"/><circle cx="520" cy="550" r="4"/><circle cx="500" cy="585" r="3"/><circle cx="410" cy="255" r="3"/></g>
+<g transform="translate(82 2)">
+<path class="tail" d="M178 634C120 640 110 590 134 570" fill="none" stroke="#ffb9c6" stroke-width="13" stroke-linecap="round"/>
+<path d="M168 640C160 590 176 556 204 552 236 556 246 600 240 640Z" fill="#ffb9c6"/><path d="M214 640C210 600 222 570 232 574 244 600 243 620 240 640Z" fill="#fff6e6"/>
+<path d="M176 508L180 474 200 492H220L240 474 243 508C248 540 230 556 210 556S172 540 176 508Z" fill="#ffb9c6"/><path d="M183 494l2-10 8 8zM237 494l-1-10-8 8z" fill="#e0748c"/>
+<ellipse cx="202" cy="516" rx="4" ry="6" fill="#1a1642"/><ellipse cx="228" cy="516" rx="4" ry="6" fill="#1a1642"/><path d="M212 526h8l-4 5zM216 531q-5 7-10 3M216 531q5 7 10 3" fill="#e0748c" stroke="#1a1642" stroke-width="1.5"/>
+<path d="M172 554C190 566 226 566 240 554" stroke="#92f2dc" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="208" cy="567" r="6" fill="#fff6e6"/></g>
+</g>
+<path d="M0 712C240 660 420 676 640 668S1000 664 1200 700V760H0Z" fill="#1d2a78"/>
+</svg></header>
+
+<style>
+#game{background:var(--blue)}
+.box{position:relative;border-radius:26px;overflow:hidden;border:8px solid #4a5fcf;background:#0c1036;margin-top:22px}
+canvas{display:block;width:100%;height:clamp(380px,46vw,500px)}.play{touch-action:none}
+.hud{position:absolute;inset:12px 18px auto;display:flex;justify-content:space-between;font-weight:800;font-size:18px;pointer-events:none}
+.over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;background:#0c1036b8}.over[hidden]{display:none}
+</style>
+<section class="band" id="game"><div class="in"><h2>Vesper’s star chase</h2><p>Night dragons eat fallen stars for breakfast. Catch as many as you can and stay out of the storm clouds. A moon cookie is worth five stars.</p>
+<div class="box"><canvas id="cv" aria-label="Star chase game"></canvas>
+<div class="hud"><span id="pts">Stars 0</span><span id="life">Lives 3</span><span id="best">Best 0</span></div>
+<div class="over" id="over"><h3 id="msg" aria-live="polite">Ready to fly?</h3><p id="sub">Move your mouse or finger, or use the arrow keys.</p><button class="btn" id="go">Take off</button></div></div></div></section>
+
+<style>
+#library{background:var(--rose);color:var(--ink)}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:26px;border-bottom:16px solid #b4546d;padding:0 18px}
+.book{border:0;cursor:pointer;border-radius:6px 14px 0 0;padding:26px 20px 0 34px;text-align:left;color:#fff;height:370px;display:flex;flex-direction:column;position:relative;overflow:hidden;font:inherit;transition:transform .2s;box-shadow:inset 14px 0 #0003}
+.book:hover{transform:translateY(-8px)}.book[aria-expanded=true]{transform:translateY(-14px)}
+.book b{font:700 31px/1.05 "Grenze Gotisch",serif}.book svg{position:absolute;left:14px;right:0;bottom:0;width:calc(100% - 14px)}
+.page{background:#fffaf2;border-radius:0 0 20px 20px;padding:clamp(22px,4vw,44px)}.page p{font-size:18px}
+.favs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:20px}.favs p{margin:0}.favs i{display:block;margin-bottom:6px}
+@media(max-width:700px){.shelf{grid-template-columns:none;gap:12px;padding:0}.book{height:180px;border-radius:6px 14px 14px 6px}.book b{max-width:55%}.book svg{width:52%;left:auto}.favs{grid-template-columns:none}}
+</style>
+<section class="band light" id="library"><div class="in"><h2>The story library</h2><p>Pick a book to open it. These are story starters, just the first page of each. The rest is still being written.</p>
+<div class="shelf" id="shelf"></div><article class="page" id="page" aria-live="polite"></article>
+<h3 style="margin-top:52px">Books I love</h3><div class="favs">
+<p><b>Wings of Fire</b><i>by Tui T. Sutherland</i>Young dragons, a giant prophecy, and the whole tale told by the dragons themselves.</p>
+<p><b>The Dragon with a Chocolate Heart</b><i>by Stephanie Burgis</i>A fierce dragon gets turned into a human girl, then discovers chocolate.</p>
+<p><b>Dragonborn</b><i>by Struan Murray</i>A girl finds out there is a dragon hidden inside her.</p></div></div></section>
+
+<style>
+#path{background:var(--teal)}
+.tale{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);margin-top:24px;border-radius:24px;overflow:hidden;background:#08363f}
+.tale svg{width:100%;height:100%;min-height:260px;display:block}.txt{padding:clamp(22px,4vw,44px);min-height:430px}.txt p{font-size:19px}
+.ch{display:grid;gap:12px;margin-top:22px}.ch .btn{text-align:left}#found{font-weight:800;color:var(--mint)}
+@media(max-width:760px){.tale{grid-template-columns:none}.tale svg{height:240px;min-height:0}}
+</style>
+<section class="band" id="path"><div class="in"><h2>The night the moon went out</h2><p>You choose what happens. There are five endings hidden in here. <span id="found"></span></p>
+<div class="tale"><div id="pic"></div><div class="txt" aria-live="polite"><h3 id="nh" tabindex="-1"></h3><div id="nt"></div><div class="ch" id="ch"></div></div></div></div></section>
+
+<style>
+#fans{background:var(--peach);color:var(--ink)}
+.desk{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:36px;margin-top:24px}
+label{font-weight:800;display:block;margin-bottom:16px}
+input,textarea{display:block;width:100%;margin-top:6px;font:17px/1.6 Nunito,sans-serif;color:var(--ink);background:#fffaf2;border:2px solid #b4546d;border-radius:12px;padding:12px 14px}textarea{min-height:270px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.dark{background:var(--ink);color:#fff}.dark:hover{background:#3a3490}
+.spark{background:var(--rose);border-radius:20px;padding:26px}.spark p{font-size:19px;min-height:6em}ul{padding-left:20px;margin:0}
+footer{background:var(--ink);text-align:center;padding:44px 16px}footer p{margin:0 auto}
+@media(max-width:760px){.desk,.two{grid-template-columns:none}.two{gap:0}}
+</style>
+<section class="band light" id="fans"><div class="in"><h2>Write a fan story</h2><p>Make up your own tale about Vesper, Biscuit the cat, or a brand new dragon. When it’s finished, press Copy and hand it to Luna. Her favorites get a place in the library.</p>
+<div class="desk"><form id="ff"><div class="two"><label>Story title<input id="ft" maxlength="80"></label><label>Your pen name<input id="fn" maxlength="40" autocomplete="off" placeholder="Not your real name"></label></div><label>Your story<textarea id="fs" placeholder="One night, Vesper found…"></textarea></label><button class="btn dark">Copy my story</button> <span id="fm" role="status">0 words</span></form>
+<aside><div class="spark"><h3>Stuck? Shake an idea loose</h3><p id="idea"></p><button class="btn dark" id="ni">Another idea</button></div><h3 style="margin-top:28px">Fan story rules</h3><ul><li>Be kind to every reader.</li><li>Use a pen name, and leave out real names, schools and addresses.</li><li>Your story stays on your own device until you copy it and share it.</li></ul></aside></div></div></section>
+<footer><h3>Keep one eye on the stars</h3><p>Written by Luna Starquill. Guarded by one dragon and one very sleepy cat.</p></footer>
+
+<script>{
+const $=i=>document.getElementById(i),load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
+$('sky').innerHTML=Array.from({length:110},(_,i)=>`<circle ${i%6?'':'class="tw"'} style="animation-delay:-${i%7}s" cx="${rn()*1200|0}" cy="${rn()*480|0}" r="${(rn()*2+.7).toFixed(1)}"/>`).filter(c=>{const[,x,y]=c.match(/cx="(\d+)" cy="(\d+)/);return x>470||y<115}).join('');
+{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M385 212C430 235 445 290 432 345 480 372 545 420 562 500 590 565 675 570 712 528');const L=p.getTotalLength();let s='';for(let i=0;i<19;i++){const d=12+i*(L-24)/18,a=p.getPointAtLength(d-9),b=p.getPointAtLength(d+9),z=24-Math.abs(i-7)*1.1,x=(a.x+b.x)/2+(b.y-a.y)/18*z,y=(a.y+b.y)/2-(b.x-a.x)/18*z;s+=`<path d="M${a.x} ${a.y}L${x} ${y} ${b.x} ${b.y}Z"/>`}$('spikes').innerHTML=s}
+const fit=()=>{const m=innerWidth<761;$('scene').setAttribute('viewBox',m?'560 -60 640 820':'0 0 1200 760');$('scene').setAttribute('preserveAspectRatio',m?'xMidYMax meet':'xMaxYMax slice')};fit();addEventListener('resize',fit);
+
+/* library: change or add stories here */
+const cat='<path d="M60 130C50 80 75 60 100 60s50 20 40 70z"/><path d="M72 62l4-34 18 16h14l18-16 3 34c0 22-14 30-28 30S72 84 72 62z"/>';
+const books=[
+{t:'The cat who borrowed a wing',c:'#7b2d5b',a:`<g fill="#ffb9c6">${cat}</g><path d="M118 100C130 50 160 25 195 20 185 45 190 60 196 78 175 76 165 88 160 108Z" fill="#92f2dc"/><g fill="#1a1642"><circle cx="90" cy="64" r="4"/><circle cx="110" cy="64" r="4"/></g>`,p:['Biscuit found the wing on a Tuesday, folded behind the flour jars, humming to itself.','It was the wrong size for a cat. It was the wrong color for a cat. And when she sneezed, it lifted her clean off the pantry floor.','“Excuse me,” said a very large voice outside the window. “I believe you are wearing my left one.”']},
+{t:'The dragon who was afraid of the dark',c:'#23357f',a:'<path d="M20 130C30 60 90 40 130 60 170 80 190 110 185 130Z" fill="#5b8be0"/><path d="M30 92C10 70 40 40 70 52 92 60 90 100 62 104Z" fill="#7fa4f5"/><path d="M62 52l18-26 4 32z" fill="#fff6e6"/><path d="M40 74q8 8 16 0" stroke="#1a1642" stroke-width="4" fill="none"/><path d="M150 40a24 24 0 1 0 24 32 20 20 0 0 1-24-32" fill="#fff6e6"/>',p:['Every night dragon in the Hollow could see in the dark. Vesper could too. That was the problem.','She could see the shapes behind the shapes. She could see the door in the middle of the sky, the one nobody else would talk about.','And tonight, for the first time, it was open.']},
+{t:'The library that breathed fire',c:'#0d5c5a',a:'<g><rect x="30" y="50" width="22" height="80" fill="#ffb9c6"/><rect x="54" y="38" width="28" height="92" fill="#fff6e6"/><rect x="84" y="56" width="20" height="74" fill="#92f2dc"/><rect x="106" y="44" width="26" height="86" fill="#5b8be0"/></g><path d="M140 130C125 100 150 85 150 55 172 70 168 90 178 84 192 105 184 130 170 130Z" fill="#ff8c69"/><path d="M152 130C146 112 160 106 162 92 174 108 174 124 166 130Z" fill="#ffe0a8"/>',p:['There was only one rule in the Ember Library: never, ever close a book while it is still talking.','Juniper had broken it by breakfast.','Now smoke was curling out of the spell shelf, the librarian had turned back into a dragon, and every single book was shouting her name.']}];
+$('shelf').innerHTML=books.map((b,i)=>`<button class="book" style="background:${b.c}" aria-expanded="false" data-i="${i}"><b>${b.t}</b><svg viewBox="0 0 210 130" aria-hidden="true">${b.a}</svg></button>`).join('');
+const openB=i=>{document.querySelectorAll('.book').forEach((e,j)=>e.setAttribute('aria-expanded',i==j));$('page').innerHTML=`<h3>${books[i].t}</h3>${books[i].p.map(x=>`<p>${x}</p>`).join('')}<p><b>To be continued…</b></p>`};
+$('shelf').onclick=e=>{const b=e.target.closest('.book');if(b)openB(b.dataset.i)};openB(0);
+
+/* adventure */
+const N={
+start:{h:'Lights out',s:'hill',t:['You are halfway through a chapter when the moon goes out. Not behind a cloud. Out, like a candle.','A shadow lands in the garden. It has wings full of stars and a cat riding between its horns. “I’m Vesper,” it says. “This is Biscuit. We need someone who reads.”'],c:[['Climb onto Vesper’s back','sky'],['Follow Biscuit into the hedge','hedge']]},
+sky:{h:'Above the clouds',s:'sky',t:['The wind smells of snow and peppermint. Where the moon should be there is a round, dark door with silver writing around the edge.','“I can’t read it,” Vesper admits. “Dragons only learn the loud alphabets.”'],c:[['Read the writing out loud','door'],['Knock politely','giant']]},
+hedge:{h:'The hedge market',s:'cave',t:['Behind the hedge, a hundred cats are selling magic from tiny carts. Bottled purrs. Second-hand shadows. One black cat is trying to hide something very round and very bright under a blanket.'],c:[['Offer to trade your best story for it','trade'],['Grab it and run','run']]},
+door:{h:'The quiet alphabet',s:'door',t:['The letters warm up as you read: “Closed for repairs. Moon is tired. Bring something kind.” The door swings open.','Inside, the moon is curled up small, no bigger than a kitten, and shivering.'],c:[['Read it a bedtime story','e1'],['Ask Vesper to warm it with her fire','e2']]},
+giant:{h:'Somebody’s home',s:'door',t:['A sleepy giant opens the door in enormous slippers. “Oh! Is it night already?” He pats his pockets. “I switched the moon off to save candles.”'],c:[['Help him find the switch','e3'],['Tell him what the dark feels like from below','e1']]},
+trade:{h:'A fair price',s:'cave',t:['You tell the story of a dragon who was afraid of the dark. The whole market goes silent. By the end the black cat is sniffling into its tail.','“Take it,” it says, and pushes the moon toward you. “But that story needs a second chapter.”'],c:[['Promise to come back and write it','e4'],['Fly the moon home at once','e2']]},
+run:{h:'A hundred cats',s:'cave',t:['It turns out that one person cannot outrun a hundred cats. They sit on your feet, your lap and your head. The moon rolls away, giggling.'],c:[['Say sorry and offer a story','trade'],['Accept your new life as a cushion','e5']]},
+e1:{h:'The moon’s storyteller',s:'sky',e:1,t:['The moon listens to every word. With each page it grows rounder and brighter, until it floats up through the door and fills the sky.','Now, once a month, a silver letter arrives on your windowsill. It always says the same thing: “Next chapter, please.”']},
+e2:{h:'Dragon-lit night',s:'sky',e:1,t:['Vesper breathes one tiny, careful, sparkling flame. The moon glows gold, then white, then shoots up into its place like a cork from a bottle.','Look closely on a clear night. There is a scorch mark on it shaped exactly like a dragon’s nose.']},
+e3:{h:'Keeper of the switch',s:'door',e:1,t:['The switch is under the left slipper. Click. Moonlight pours over the world, and far below you hear every wolf say “finally.”','The giant gives you a spare key to the sky. Use it wisely. Or for midnight snacks.']},
+e4:{h:'Writer of the hedge',s:'cave',e:1,t:['You keep your promise. Each full moon you climb through the hedge with a new chapter, and a hundred cats save you the best seat.','Vesper sits at the back and pretends that she isn’t crying.']},
+e5:{h:'The royal cushion',s:'hill',e:1,t:['The cats crown you Cushion of the Realm. The pay is terrible, but the purring is excellent.','The moon, laughing too hard to stay lost, floats home all by itself.']}};
+const sc={
+hill:'<rect width="400" height="430" fill="#10143f"/><circle cx="270" cy="120" r="62" fill="none" stroke="#92f2dc" stroke-width="3" stroke-dasharray="6 9"/><path d="M0 330C120 260 260 300 400 270V430H0Z" fill="#1d6b70"/><path d="M90 320V230l60-46 60 46v90z" fill="#7b2d5b"/><path d="M74 236l76-62 76 62z" fill="#ffb9c6"/><rect x="130" y="240" width="40" height="40" fill="#ffe0a8"/><path d="M150 240v40M130 260h40" stroke="#7b2d5b" stroke-width="4"/>',
+sky:'<rect width="400" height="430" fill="#28358f"/><circle cx="270" cy="140" r="86" fill="#fff6e6"/><g transform="translate(40 95)" fill="#10143f"><path d="M20 150C70 110 120 120 160 140 200 120 220 90 250 96 268 100 280 116 262 120 240 122 220 160 170 168 110 176 70 150 20 150Z"/><path d="M130 140C120 80 150 40 190 10 190 60 200 100 176 144Z"/><path d="M110 140C80 90 50 70 10 60 30 100 50 130 100 150Z"/></g><path d="M0 360c60-50 110-10 150-20s80-50 140-20 70 0 110-10v120H0z" fill="#ffb9c6"/>',
+cave:`<rect width="400" height="430" fill="#092d35"/><path d="M0 430V160C60 20 340 20 400 160v270h-60V210C300 100 100 100 60 210v220z" fill="#1d6b70"/><g transform="translate(90 205)" fill="#1a1642">${cat}</g><g transform="translate(90 205)" fill="#92f2dc"><circle cx="90" cy="64" r="5"/><circle cx="110" cy="64" r="5"/></g><circle cx="270" cy="300" r="42" fill="#fff6e6"/><path d="M215 310c40-30 80 10 115-14l6 60H208z" fill="#7b2d5b"/><g stroke="#ffe0a8" stroke-width="3"><path d="M110 100v40M200 82v40M290 100v40"/></g><g fill="#ffe0a8"><circle cx="110" cy="148" r="12"/><circle cx="200" cy="130" r="12"/><circle cx="290" cy="148" r="12"/></g>`,
+door:'<rect width="400" height="430" fill="#10143f"/><circle cx="200" cy="205" r="140" fill="#8a96d8"/><circle cx="200" cy="205" r="116" fill="#1d2a78"/><circle cx="200" cy="205" r="128" fill="none" stroke="#fff6e6" stroke-width="8" stroke-dasharray="3 12 14 9"/><path d="M200 89a116 116 0 0 1 0 232z" fill="#fff6e6"/><circle cx="180" cy="205" r="9" fill="#92f2dc"/><path d="M0 390c80-50 140-10 200-20s120-40 200-10v70H0z" fill="#5a57b0"/>'};
+const ends=new Set(load('ls-ends',[])),stars=Array.from({length:26},()=>`<circle cx="${rn()*400|0}" cy="${rn()*230|0}" r="${(rn()*2+.8).toFixed(1)}" fill="#fff"/>`).join('');
+const go=(k,f)=>{const n=N[k];if(n.e){ends.add(k);save('ls-ends',[...ends])}$('found').textContent=`You’ve found ${ends.size} of 5.`;$('nh').textContent=n.h;$('nt').innerHTML=n.t.map(x=>`<p>${x}</p>`).join('');$('pic').innerHTML=`<svg viewBox="0 0 400 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sc[n.s]}${n.s=='cave'?'':stars}</svg>`;$('ch').innerHTML=(n.c||[['The end. Try another path','start']]).map(c=>`<button class="btn" data-k="${c[1]}">${c[0]}</button>`).join('');if(f)$('nh').focus({preventScroll:true})};
+$('ch').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.k,1)};go('start');
+
+/* fan stories */
+const ideas=['Biscuit eats a spell by accident, and now everything she meows comes true.','A dragon egg hatches in the school lost-and-found box.','Vesper has lost one star from her wing, and it is falling toward your street.','Two dragons who hate each other must share one very small cave for the winter.','A wizard turns a dragon into a kitten. The kitten can still breathe fire.','There is a map drawn on the inside of an eggshell.'];
+let ii=0;$('idea').textContent=ideas[0];$('ni').onclick=()=>$('idea').textContent=ideas[ii=(ii+1)%ideas.length];
+const F=['ft','fn','fs'],dr=load('ls-draft',{}),wc=()=>{const n=$('fs').value.trim().split(/\s+/).filter(Boolean).length;$('fm').textContent=n+(n==1?' word':' words')};
+F.forEach(i=>{$(i).value=dr[i]||'';$(i).oninput=()=>{save('ls-draft',Object.fromEntries(F.map(j=>[j,$(j).value])));wc()}});wc();
+$('ff').onsubmit=async e=>{e.preventDefault();if(!$('fs').value.trim()){$('fm').textContent='Write a little something first!';$('fs').focus();return}
+const t=`${$('ft').value||'Untitled'}\nby ${$('fn').value||'a mystery writer'}\n\n${$('fs').value}`;try{await navigator.clipboard.writeText(t);$('fm').textContent='Copied! Paste it somewhere for Luna to read.'}catch{$('fs').select();$('fm').textContent='Your story is selected. Copy it with Ctrl+C or Cmd+C.'}};
+
+/* game */
+const cv=$('cv'),g=cv.getContext('2d');let W,H,run=false,P,O,pts,lives,T,hurt,last,spawn,best=load('ls-best',0),keys={};
+$('best').textContent='Best '+best;
+const bg=Array.from({length:70},()=>[rn(),rn(),rn()*1.6+.5]);
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);if(P){P.x=Math.min(P.x,W-40);P.y=Math.min(P.y,H-30)}draw()};
+const star=(x,y,r,a)=>{g.beginPath();for(let i=0;i<10;i++){const q=i%2?r*.48:r,t=a+i*Math.PI/5;g.lineTo(x+q*Math.sin(t),y-q*Math.cos(t))}g.closePath();g.fill()};
+const pa=(c,d)=>{g.fillStyle=c;g.fill(new Path2D(d))};
+const dragon=(x,y,t)=>{g.save();g.translate(x,y);const f=Math.sin(t*9);
+g.save();g.scale(1,.55+f*.45);pa('#3a4fbd','M-4 0C-14-30-34-46-58-50-50-34-50-22-44-8-30-10-20-6-10 4Z');g.restore();
+pa('#5b7fe8','M-70 12C-50 14-36-6-8-9 14-12 24-14 32-20 44-28 62-20 68-12 70-6 62-3 50-3 42-2 36 8 22 13-4 22-40 18-70 12Z');pa('#a9c9ff','M-20 14C0 20 22 16 34 3 24 8 0 12-20 14Z');
+pa('#92f2dc','M-66 13l-16-10 2 20z');pa('#fff6e6','M40-22L24-36 34-19z');g.fillStyle='#10143f';g.beginPath();g.arc(52,-14,3,0,7);g.fill();
+g.save();g.scale(1,.35+f*.65);pa('#92f2dc','M10-4C4-36-14-56-40-64-34-46-36-32-28-16-18-18-12-12-8-2Z');g.restore();
+g.fillStyle='#fff';for(const[a,b]of[[-30,7],[-8,2],[14,0]]){g.beginPath();g.arc(a,b,1.8,0,7);g.fill()}g.restore()};
+const cloud=(o)=>{g.fillStyle='#8a4a78';for(const[a,b,r]of[[-24,4,18],[0,-8,24],[26,4,18],[2,8,18]]){g.beginPath();g.arc(o.x+a,o.y+b,r,0,7);g.fill()}g.save();g.translate(o.x,o.y);pa('#ffe0a8','M4 20l-12 20h9l-5 16 18-23h-9l7-13z');g.restore()};
+const draw=()=>{g.fillStyle='#10143f';g.fillRect(0,0,W,H);const t=T||0;g.fillStyle='#fff';for(const s of bg){g.globalAlpha=.6;g.beginPath();g.arc(W-(s[0]*W+t*s[2]*14)%W,s[1]*H,s[2],0,7);g.fill()}g.globalAlpha=1;
+g.fillStyle='#fff6e6';g.beginPath();g.arc(W*.8,H*.26,46,0,7);g.fill();
+for(const[c,h,v]of[['#28358f',90,20],['#1d2a78',50,45]]){g.fillStyle=c;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+20;x+=20)g.lineTo(x,H-h-Math.sin((x+t*v)/90)*22-Math.sin((x+t*v)/37)*7);g.lineTo(W+20,H);g.fill()}
+for(const o of O||[]){if(o.k=='s'){g.fillStyle='#ffe0a8';star(o.x,o.y,15,t*1.5)}else if(o.k=='m'){g.fillStyle='#ffb9c6';g.beginPath();g.arc(o.x,o.y,20,.6,5.4);g.arc(o.x+11,o.y,14,5.1,1.2,true);g.fill()}else cloud(o)}
+const p=P||{x:Math.min(150,W*.3),y:H*.72};if(!(hurt>0&&Math.floor(t*12)%2))dragon(p.x,p.y,t)};
+const hud=()=>{$('pts').textContent='Stars '+pts;$('life').textContent='Lives '+lives};
+const end=()=>{run=false;cv.classList.remove('play');const nb=pts>best;if(nb){best=pts;save('ls-best',best);$('best').textContent='Best '+best}$('msg').textContent=nb?`New best: ${pts} stars!`:`You caught ${pts} star${pts==1?'':'s'}`;$('sub').textContent=pts<10?'Vesper is still hungry. One more flight?':'Vesper is full, but she would happily go again.';$('go').textContent='Fly again';$('over').hidden=false};
+const step=n=>{if(!run)return;const d=Math.max(0,Math.min((n-last)/1000,.05));last=n;T+=d;hurt-=d;spawn-=d;const v=170+Math.min(T*4,230);
+const kx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ky=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);if(kx||ky){P.tx=P.x+kx*60;P.ty=P.y+ky*60}
+const e=1-Math.exp(-7*d);P.x+=(Math.max(78,Math.min(W-60,P.tx))-P.x)*e;P.y+=(Math.max(45,Math.min(H-35,P.ty))-P.y)*e;
+if(spawn<0){spawn=Math.max(.32,.75-T*.006);const r=Math.random();O.push({k:r<.06?'m':r<.62?'s':'c',x:W+50,y:50+Math.random()*(H-110)})}
+O=O.filter(o=>{o.x-=v*d*(o.k=='c'?1.15:1);const h=Math.hypot(o.x-P.x-8,(o.y-P.y)*1.2)<(o.k=='c'?44:48);if(h&&o.k!='c'){pts+=o.k=='m'?5:1;hud();return false}if(h&&hurt<=0){lives--;hurt=1.6;hud();return false}return o.x>-60});
+draw();if(lives<1)end();else requestAnimationFrame(step)};
+$('go').onclick=()=>{P={x:110,y:H/2,tx:110,ty:H/2};O=[];pts=0;lives=3;T=0;hurt=0;spawn=.3;keys={};hud();$('over').hidden=true;cv.classList.add('play');$('go').blur();run=true;last=performance.now();requestAnimationFrame(step)};
+const mv=e=>{if(!run)return;const r=cv.getBoundingClientRect();P.tx=e.clientX-r.left+(e.pointerType=='touch'?50:0);P.ty=e.clientY-r.top};cv.onpointermove=mv;cv.onpointerdown=mv;
+addEventListener('keydown',e=>{if(run&&e.key.startsWith('Arrow')){keys[e.key]=1;e.preventDefault()}});addEventListener('keyup',e=>{delete keys[e.key]});addEventListener('blur',()=>keys={});
+const ro=new ResizeObserver(size);ro.observe(cv);
+}</script></body></html>
