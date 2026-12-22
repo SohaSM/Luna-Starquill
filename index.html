@@ -30,7 +30,7 @@ nav a:first-child{font:700 25px "Grenze Gotisch",serif;margin-right:auto}
 .tail{transform-origin:178px 640px;animation:sw 2.6s ease-in-out infinite alternate}@keyframes sw{to{transform:rotate(-12deg)}}
 @media(max-width:760px){.say{top:4%;width:auto;right:16px}.say p{max-width:34ch;margin-bottom:12px}.hero{height:760px}}
 </style>
-<nav aria-label="Main"><a href="#top">Luna Starquill</a><a href="#game">Game</a><a href="#library">Library</a><a href="#path">Adventure</a><a href="#fans">Fan stories</a></nav>
+<nav aria-label="Main"><a href="#top">Luna Starquill</a><a href="#game">Game</a><a href="#library">Library</a><a href="#path">Adventure</a><a href="#fans">Fan stories</a><a href="#contact">Contact me</a></nav>
 <header class="hero" id="top">
 <div class="say"><h1>Luna Starquill</h1><p>I write stories about dragons, cats and a whole bunch of magic. Climb on. Vesper knows the way.</p><a class="btn" href="#path">Start the adventure</a></div>
 <svg id="scene" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Vesper, a starry night dragon, sits on a hill under a huge moon beside a small cat">
@@ -130,6 +130,13 @@ footer{background:var(--ink);text-align:center;padding:44px 16px}footer p{margin
 <section class="band light" id="fans"><div class="in"><h2>Write a fan story</h2><p>Make up your own tale about Vesper, Biscuit the cat, or a brand new dragon. When it’s finished, press Copy and hand it to Luna. Her favorites get a place in the library.</p>
 <div class="desk"><form id="ff"><div class="two"><label>Story title<input id="ft" maxlength="80"></label><label>Your pen name<input id="fn" maxlength="40" autocomplete="off" placeholder="Not your real name"></label></div><label>Your story<textarea id="fs" placeholder="One night, Vesper found…"></textarea></label><button class="btn dark">Copy my story</button> <span id="fm" role="status">0 words</span></form>
 <aside><div class="spark"><h3>Stuck? Shake an idea loose</h3><p id="idea"></p><button class="btn dark" id="ni">Another idea</button></div><h3 style="margin-top:28px">Fan story rules</h3><ul><li>Be kind to every reader.</li><li>Use a pen name, and leave out real names, schools and addresses.</li><li>Your story stays on your own device until you copy it and share it.</li></ul></aside></div></div></section>
+
+<style>
+#contact{background:var(--blue)}
+#cf{max-width:720px;margin-top:24px}#cf textarea{min-height:170px}
+</style>
+<section class="band" id="contact"><div class="in"><h2>Contact me</h2><p>Have a question, a dragon fact or a favorite book to share? Write me a note. Please leave out your school, address and phone number.</p>
+<form id="cf"><label>Your name or pen name<input id="cn" maxlength="40" autocomplete="off"></label><label>Your message<textarea id="cm" maxlength="1500" placeholder="Dear Luna…"></textarea></label><button class="btn" id="cb1">Copy my message</button> <span id="cs" role="status"></span></form></div></section>
 <footer><h3>Keep one eye on the stars</h3><p>Written by Luna Starquill. Guarded by one dragon and one very sleepy cat.</p></footer>
 
 <script>{
@@ -179,6 +186,13 @@ const F=['ft','fn','fs'],dr=load('ls-draft',{}),wc=()=>{const n=$('fs').value.tr
 F.forEach(i=>{$(i).value=dr[i]||'';$(i).oninput=()=>{save('ls-draft',Object.fromEntries(F.map(j=>[j,$(j).value])));wc()}});wc();
 $('ff').onsubmit=async e=>{e.preventDefault();if(!$('fs').value.trim()){$('fm').textContent='Write a little something first!';$('fs').focus();return}
 const t=`${$('ft').value||'Untitled'}\nby ${$('fn').value||'a mystery writer'}\n\n${$('fs').value}`;try{await navigator.clipboard.writeText(t);$('fm').textContent='Copied! Paste it somewhere for Luna to read.'}catch{$('fs').select();$('fm').textContent='Your story is selected. Copy it with Ctrl+C or Cmd+C.'}};
+
+/* contact: put an email address between the quotes and the button opens a ready-made email. While it is empty, the button copies the message. */
+const contactEmail='';
+if(contactEmail)$('cb1').textContent='Email my message';
+$('cf').onsubmit=async e=>{e.preventDefault();const m=$('cm').value.trim(),n=$('cn').value.trim()||'a mystery reader';if(!m){$('cs').textContent='Write a little something first!';$('cm').focus();return}
+if(contactEmail){location.href=`mailto:${contactEmail}?subject=${encodeURIComponent('A note for Luna from '+n)}&body=${encodeURIComponent(m+'\n\nFrom '+n)}`;$('cs').textContent='Your email app should open. Press send there to finish.';return}
+try{await navigator.clipboard.writeText(`Dear Luna,\n\n${m}\n\nFrom ${n}`);$('cs').textContent='Copied! Paste it somewhere for Luna to read.'}catch{$('cm').select();$('cs').textContent='Your message is selected. Copy it with Ctrl+C or Cmd+C.'}};
 
 /* game */
 const cv=$('cv'),g=cv.getContext('2d');let W,H,run=false,P,O,pts,lives,T,hurt,last,spawn,best=load('ls-best',0),keys={};
