@@ -1,0 +1,22 @@
+# Render Blueprint: creates the website and its message database together.
+databases:
+  - name: luna-db
+    plan: free # Free databases expire. Change this to a paid plan to keep messages long term.
+    ipAllowList: [] # Only the website can connect, not the internet.
+services:
+  - type: web
+    name: luna-starquill
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: luna-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD # Render asks for this. Use at least 12 characters and never save it in this file.
+        sync: false
