@@ -133,12 +133,13 @@ footer{background:var(--ink);text-align:center;padding:44px 16px}footer p{margin
 
 <style>
 #contact{background:var(--blue)}
-#cf{max-width:720px;margin-top:24px}#cf textarea{min-height:170px}
+#cf{max-width:720px;margin-top:24px}#cf textarea{min-height:170px}.trap{position:absolute;left:-9999px}footer a{color:var(--pale)}
 </style>
 <section class="band" id="contact"><div class="in"><h2>Contact me</h2><p>Have a question, a dragon fact or a favorite book to share? Write me a note. Please leave out your school, address and phone number.</p>
-<form id="cf"><label>Your name or pen name<input id="cn" maxlength="40" autocomplete="off"></label><label>Your message<textarea id="cm" maxlength="1500" placeholder="Dear Luna…"></textarea></label><button class="btn" id="cb1">Copy my message</button> <span id="cs" role="status"></span></form></div></section>
-<footer><h3>Keep one eye on the stars</h3><p>Written by Luna Starquill. Guarded by one dragon and one very sleepy cat.</p></footer>
+<form id="cf"><label>Your name or pen name<input id="cn" maxlength="40" autocomplete="off"></label><label>Your message<textarea id="cm" maxlength="1500" placeholder="Dear Luna…"></textarea></label><div class="trap" aria-hidden="true"><label>Leave this empty<input id="cw" tabindex="-1" autocomplete="off"></label></div><button class="btn" id="cb1">Copy my message</button> <span id="cs" role="status"></span></form></div></section>
+<footer><h3>Keep one eye on the stars</h3><p>Written by Luna Starquill. Guarded by one dragon and one very sleepy cat.</p><p><a href="admin.html">Admin</a></p></footer>
 
+<script src="config.js"></script>
 <script>{
 const $=i=>document.getElementById(i),load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
@@ -187,11 +188,11 @@ F.forEach(i=>{$(i).value=dr[i]||'';$(i).oninput=()=>{save('ls-draft',Object.from
 $('ff').onsubmit=async e=>{e.preventDefault();if(!$('fs').value.trim()){$('fm').textContent='Write a little something first!';$('fs').focus();return}
 const t=`${$('ft').value||'Untitled'}\nby ${$('fn').value||'a mystery writer'}\n\n${$('fs').value}`;try{await navigator.clipboard.writeText(t);$('fm').textContent='Copied! Paste it somewhere for Luna to read.'}catch{$('fs').select();$('fm').textContent='Your story is selected. Copy it with Ctrl+C or Cmd+C.'}};
 
-/* contact: put an email address between the quotes and the button opens a ready-made email. While it is empty, the button copies the message. */
-const contactEmail='';
-if(contactEmail)$('cb1').textContent='Email my message';
+/* contact: messages go to the database set in config.js and are read in admin.html. Until it is set, the button copies the message. */
+const db=window.LUNA_DB||{},online=db.url&&db.key;
+if(online)$('cb1').textContent='Send my message';
 $('cf').onsubmit=async e=>{e.preventDefault();const m=$('cm').value.trim(),n=$('cn').value.trim()||'a mystery reader';if(!m){$('cs').textContent='Write a little something first!';$('cm').focus();return}
-if(contactEmail){location.href=`mailto:${contactEmail}?subject=${encodeURIComponent('A note for Luna from '+n)}&body=${encodeURIComponent(m+'\n\nFrom '+n)}`;$('cs').textContent='Your email app should open. Press send there to finish.';return}
+if(online){$('cb1').disabled=true;$('cs').textContent='Sending…';try{if(!$('cw').value){const r=await fetch(db.url+'/rest/v1/messages',{method:'POST',headers:{apikey:db.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:$('cn').value.trim(),body:m})});if(!r.ok)throw new Error(r.status)}$('cm').value='';$('cs').textContent='Sent! Thank you for writing to Luna.'}catch{$('cs').textContent='That did not send. Your message is still here, so please try again.'}$('cb1').disabled=false;return}
 try{await navigator.clipboard.writeText(`Dear Luna,\n\n${m}\n\nFrom ${n}`);$('cs').textContent='Copied! Paste it somewhere for Luna to read.'}catch{$('cm').select();$('cs').textContent='Your message is selected. Copy it with Ctrl+C or Cmd+C.'}};
 
 /* game */
