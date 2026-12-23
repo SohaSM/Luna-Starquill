@@ -25,13 +25,6 @@ const page = f => fs.readFileSync(path.join(__dirname, f));
 const pages = { '/': page('index.html'), '/admin.html': page('admin.html') };
 pages['/index.html'] = pages['/'];
 
-// The animated backgrounds app.
-const assets = {};
-for (const [name, type] of [
-  ['app.html', 'text/html; charset=utf-8'], ['app.js', 'text/javascript; charset=utf-8'], ['scenes.js', 'text/javascript; charset=utf-8'],
-  ['app.webmanifest', 'application/manifest+json'], ['icons/icon180.png', 'image/png'], ['icons/icon192.png', 'image/png'], ['icons/icon512.png', 'image/png'],
-]) assets['/backgrounds/' + (name === 'app.html' ? '' : name)] = { type, body: page('google-backgrounds/' + name) };
-
 // The sign-in cookie is an expiry time plus a signature. Changing the password signs everyone out.
 const HOURS = 12;
 const sha = s => crypto.createHash('sha256').update(s).digest();
@@ -107,8 +100,6 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, 'text/plain', 'Not allowed');
     if (url.pathname === '/healthz') return send(200, 'text/plain', 'ok');
     if (Object.hasOwn(pages, url.pathname)) return send(200, 'text/html; charset=utf-8', pages[url.pathname], { 'Cache-Control': 'no-cache' });
-    if (url.pathname === '/backgrounds') return send(301, 'text/plain', '', { Location: '/backgrounds/' });
-    if (Object.hasOwn(assets, url.pathname)) return send(200, assets[url.pathname].type, assets[url.pathname].body, { 'Cache-Control': 'no-cache' });
     send(404, 'text/plain', 'Page not found');
   } catch (e) {
     if (!e.status) console.error(e);

@@ -1,19 +1,8 @@
-# Luna Starquill Backgrounds
+# Cute Backgrounds
 
-Twelve cute animated backgrounds, usable in two ways.
+A gallery of thirteen cute backgrounds that people can save. It is separate from the Luna Starquill website.
 
-## The app (any phone, tablet or computer)
-
-A home page with a Google search box, a clock and a background picker. The website serves it at `/backgrounds/`.
-On an iPad or iPhone, open it in Safari, tap **Share**, then **Add to Home Screen**.
-
-## The Chrome extension (computers only)
-
-Puts the background on the real `www.google.com` home page. Open `chrome://extensions`, turn on
-**Developer mode**, click **Load unpacked** and choose this folder. Click its icon to change the background.
-
-## Files
-
-- `scenes.js`: all the backgrounds. To add one, write a draw function and add it to `list`.
-- `app.html`, `app.js`, `app.webmanifest`: the app.
-- `manifest.json`, `content.js`, `content.css`, `popup.html`, `popup.js`: the Chrome extension.
+- `gallery/`: the website. Open `gallery/index.html`, or put the folder on any web host.
+- `scenes.js`: the drawings. To add one, write a draw function and add it to `list`.
+- `make-images.js`: turns the drawings into the pictures in `gallery/images`.
+- The other files are a Chrome extension that shows the moving versions on `www.google.com`.

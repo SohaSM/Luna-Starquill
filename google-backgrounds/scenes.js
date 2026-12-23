@@ -1,4 +1,4 @@
-// Every background lives here. The Google page, the popup and preview.html all use this file.
+// Every background lives here. The gallery pictures and the Chrome extension both use this file.
 // To add one: write a draw function and add it to `list` at the bottom.
 var LunaScenes = (() => {
   let INK = '#17122b'; // outline colour; a scene may change it while it draws
@@ -853,6 +853,81 @@ var LunaScenes = (() => {
     });
   }
 
+  // ---------- 13. Frog Pond ----------
+  function frogPond(c, w, h, t) {
+    const before = INK;
+    INK = '#2f4a45';
+    const { x, y, s } = stage(w, h);
+    const shore = y - 10 * s;
+    c.fillStyle = '#dff3ea';
+    c.fillRect(0, 0, w, h);
+    // hills and soft clouds
+    const p = far(w, h);
+    for (let i = 0; i < 3; i++) cloud(c, (((i * 0.42 + 0.12 + t * 0.004) % 1.3) - 0.15) * w, h * [0.16, 0.3, 0.1][i], s * [1.3, 0.9, 1][i], '#ffffff', 0.85);
+    c.fillStyle = '#c3e6cf';
+    c.fill(oval(w * 0.2, shore + h * 0.12, w * 0.42, h * 0.3));
+    c.fillStyle = '#aedbbd';
+    c.fill(oval(w * 0.85, shore + h * 0.14, w * 0.5, h * 0.27));
+    c.fillStyle = '#9fd8de';
+    c.fillRect(0, shore, w, h - shore);
+    c.fillStyle = '#86c8d2';
+    c.fillRect(0, shore + (h - shore) * 0.55, w, h);
+    // rain and the rings it makes
+    for (let i = 0; i < 46; i++) {
+      const d = STARS[i], fall = (d.y + t * (0.35 + d.speed * 40)) % 1;
+      stroke(c, `M${d.x * w} ${fall * shore}l-3 ${16 * s + 6}`, 2.5, 'rgba(120,180,200,.55)');
+    }
+    for (let i = 0; i < 9; i++) {
+      const d = STARS[i + 60], k = (t * 0.5 + d.phase) % 1;
+      c.globalAlpha = 1 - k;
+      stroke(c, oval(d.x * w, shore + (0.12 + d.y * 0.8) * (h - shore), (8 + k * 46) * s, (3 + k * 14) * s), 3, '#ffffff');
+      c.globalAlpha = 1;
+    }
+    const pad = (px, py, size, flower) => at(c, px, py + Math.sin(t * 0.9 + px) * 3, 0, size, () => {
+      shape(c, 'M20 0L150 -34C190 20 110 60 0 60C-120 60 -170 30 -170 0C-170 -34 -100 -60 0 -60C60 -60 100 -54 126 -44Z', '#8fcf7e', { inside: [['M-180 14C-80 60 80 50 170 0V80H-180Z', '#6db56a']] });
+      if (flower) at(c, -60, -20, 0, 1, () => {
+        for (const r of [-1.1, 1.1, -0.55, 0.55, 0]) at(c, 0, 0, r, 1, () => shape(c, 'M0 8C-26 -14 -18 -48 0 -62C18 -48 26 -14 0 8Z', r ? '#ffc4d6' : '#ffdfe9', { line: 5 }));
+      });
+    });
+    pad(p.x, shore + (h - shore) * 0.4, s * 0.8, true);
+    if (w >= 760) pad(w * 0.42, shore + (h - shore) * 0.72, s * 0.55, false);
+    at(c, x, y, 0, s, () => {
+      at(c, 0, 170, 0, 1.45, () => pad(0, 0, 1, false));
+      // toadstool umbrella
+      const sway = Math.sin(t * 0.9) * 0.05;
+      at(c, 120, 150, sway + 0.08, 1, () => {
+        shape(c, 'M-15 0C-10 -120 -12 -240 -14 -330H14C14 -240 12 -120 17 0Z', '#fff4e2', { inside: [['M4 -340H30V10H4Z', '#ead4bb']] });
+        shape(c, 'M-226 -300C-214 -440 -110 -500 0 -500C110 -500 214 -440 226 -300C150 -270 -150 -270 -226 -300Z', '#ff8f8f', {
+          inside: [['M-240 -320C-60 -276 130 -310 180 -470L260 -260H-240Z', '#e06f78'], [oval(-104, -400, 36, 28, -0.4), '#fff4e2'], [oval(10, -446, 32, 22), '#fff4e2'], [oval(8, -346, 28, 21), '#fff4e2'], [oval(122, -386, 28, 32, 0.5), '#fff4e2'], [oval(-176, -318, 20, 15), '#fff4e2']],
+        });
+        for (let i = 0; i < 4; i++) { const k = (t * 0.7 + i * 0.27) % 1; c.fillStyle = `rgba(110,180,205,${1 - k})`; c.fill(oval([-222, -120, 130, 224][i], -276 + k * k * 210, 6, 9)); }
+      });
+      // frog
+      const puff = Math.sin(t * 1.8);
+      const green = '#a8dc7a', dark = '#7fbd5c';
+      for (const side of [-1, 1]) {
+        shape(c, oval(-30 + side * 96, 116, 48, 40, side * 0.3), green, { inside: [[oval(-30 + side * 96, 146, 60, 28), dark]] });
+        shape(c, oval(-30 + side * 92, 156, 52, 16), green);
+      }
+      shape(c, 'M-120 150C-134 50 -90 10 -30 10C30 10 74 50 60 150C30 172 -90 172 -120 150Z', green, { inside: [['M20 0C50 60 40 120 0 170H90V0Z', dark], [oval(-34, 120, 56, 54 + puff * 2), '#f3fbdc']] });
+      at(c, -30, -36 + puff * 2, Math.sin(t * 0.7) * 0.04, 1, () => {
+        for (const side of [-1, 1]) shape(c, oval(side * 66, -62, 42), green);
+        shape(c, 'M0 -72C84 -72 134 -36 134 12C134 62 80 86 0 86C-80 86 -134 62 -134 12C-134 -36 -84 -72 0 -72Z', green, { inside: [['M-150 46C-40 78 90 56 118 -40L160 100H-150Z', dark]] });
+        c.fillStyle = green;
+        for (const side of [-1, 1]) c.fill(oval(side * 62, -50, 34, 30));
+        const shut = blink(t, 4.4);
+        for (const side of [-1, 1]) {
+          if (shut > 0.6) stroke(c, `M${side * 66 - 18} -62q18 12 36 0`);
+          else { c.fillStyle = '#23342f'; c.fill(oval(side * 66, -64, 23, 25 * (1 - shut))); c.fillStyle = '#fff'; c.fill(oval(side * 66 - 7, -73, 8)); c.fill(oval(side * 66 + 7, -54, 4)); }
+          c.fillStyle = 'rgba(255,120,130,.5)'; c.fill(oval(side * 92, 14, 19, 11));
+        }
+        stroke(c, 'M-46 10Q-22 34 0 16Q22 34 46 10');
+      });
+      for (const side of [-1, 1]) shape(c, oval(-32 + side * 40, 154, 24, 15), green);
+    });
+    INK = before;
+  }
+
   // ---------- running a scene on a canvas ----------
   // light: true means the page needs dark text on top.
   const list = [
@@ -868,6 +943,7 @@ var LunaScenes = (() => {
     { id: 'donut-float', name: 'Donut Float', draw: donutFloat },
     { id: 'cozy-desk', name: 'Cozy Desk', draw: cozyDesk, light: true },
     { id: 'sea-dragon', name: 'Sea Dragon', draw: seaDragon, light: true },
+    { id: 'frog-pond', name: 'Frog Pond', draw: frogPond, light: true },
   ];
 
   function play(canvas, id) {
