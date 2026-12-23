@@ -1,7 +1,7 @@
 // Every background lives here. The Google page, the popup and preview.html all use this file.
 // To add one: write a draw function and add it to `list` at the bottom.
 var LunaScenes = (() => {
-  const INK = '#17122b';
+  let INK = '#17122b'; // outline colour; a scene may change it while it draws
   const TAU = Math.PI * 2;
 
   // ---------- drawing helpers ----------
@@ -106,11 +106,11 @@ var LunaScenes = (() => {
     const narrow = w < 760;
     return narrow
       ? { x: w * 0.5, y: h * 0.76, s: Math.min(w / 900, h / 1150) }
-      : { x: w * 0.8, y: h * 0.66, s: Math.min(w / 2050, h / 1080) };
+      : { x: w * 0.8, y: h * 0.68, s: Math.min(w / 2150, h / 1180) };
   }
 
-  // Where the small far-away planet goes: upper left, or above the logo on a phone.
-  const far = (w, h) => (w < 760 ? { x: w * 0.2, y: h * 0.1 } : { x: w * 0.16, y: h * 0.3 });
+  // Where the small far-away planet goes: upper left, or under the search box on a phone.
+  const far = (w, h) => (w < 760 ? { x: w * 0.24, y: h * 0.45 } : { x: w * 0.16, y: h * 0.3 });
 
   // ---------- 1. Box Drifter ----------
   function smallPlanet(c, t) {
@@ -157,42 +157,11 @@ var LunaScenes = (() => {
   }
 
   function kitten(c, t) {
-    const pink = '#ef9fce', shade = '#cf74ae';
     const look = Math.sin(t * 0.5) * 9;
     // suit
     shape(c, 'M-128 40C-136 -40 -96 -86 0 -86C96 -86 136 -40 128 40Z', '#f4f1ff', { inside: [['M60 -90C96 -40 90 0 70 50H150V-90Z', '#c9c2e6']] });
     at(c, look * 0.5, -168 + Math.sin(t * 1.4) * 3, Math.sin(t * 0.6) * 0.05, 1, () => {
-      // ears, one of them flicks
-      const flick = Math.max(0, Math.sin(t * 9)) * ((t % 6) < 0.7 ? 0.16 : 0);
-      for (const side of [-1, 1]) {
-        c.save();
-        c.scale(side, 1);
-        c.rotate(side > 0 ? flick : 0);
-        shape(c, 'M38 -70C58 -112 88 -134 102 -128C116 -120 118 -70 108 -26Z', pink);
-        shape(c, 'M66 -76C78 -96 90 -106 96 -102C102 -96 102 -74 98 -52Z', '#ffd3e4', { line: 0 });
-        c.restore();
-      }
-      shape(c, 'M0 -88C80 -88 126 -48 126 8C126 62 78 90 0 90C-78 90 -126 62 -126 8C-126 -48 -80 -88 0 -88Z', pink, {
-        inside: [['M-140 40C-60 84 70 78 116 -30L150 100H-140Z', shade], [oval(look, 44, 44, 30), '#ffe3ef']],
-      });
-      stroke(c, 'M-16 -84v26M0 -86v34M16 -84v26', 6, shade);
-      // face
-      const shut = blink(t);
-      for (const side of [-1, 1]) {
-        const ex = side * 54 + look;
-        if (shut > 0.6) stroke(c, `M${ex - 20} 8q20 14 40 0`, 6);
-        else {
-          c.fillStyle = INK;
-          c.fill(oval(ex, 6, 21, 27 * (1 - shut)));
-          c.fillStyle = '#fff';
-          c.fill(oval(ex - 6, -4, 8, 9 * (1 - shut)));
-          c.fill(oval(ex + 7, 14, 4, 4 * (1 - shut)));
-        }
-        c.fillStyle = 'rgba(255,92,140,.5)';
-        c.fill(oval(side * 88 + look * 0.8, 38, 17, 10));
-      }
-      shape(c, `M${look - 9} 28h18l-9 10Z`, '#c4487f', { line: 4 });
-      stroke(c, `M${look - 20} 44q10 12 20 -4q10 16 20 4`, 5);
+      catHead(c, t, look, { fur: '#ef9fce', shade: '#cf74ae', stripe: '#cf74ae', muzzle: '#ffe3ef', inner: '#ffd3e4' });
     });
     // bubble helmet and collar
     const glass = oval(0, -186, 176, 168);
@@ -202,6 +171,40 @@ var LunaScenes = (() => {
     stroke(c, 'M-138 -216C-130 -262 -100 -298 -58 -316', 15, 'rgba(255,255,255,.85)');
     stroke(c, 'M-142 -184v4', 15, 'rgba(255,255,255,.85)');
     shape(c, 'M-112 -52C-60 -30 60 -30 112 -52C126 -54 128 -26 114 -20C60 2 -60 2 -114 -20C-128 -26 -126 -54 -112 -52Z', '#8fd0d8', { inside: [['M30 -60H140V10H30Z', '#6aabb8']] });
+  }
+
+  function catHead(c, t, look, { fur, shade, stripe, muzzle, inner }) {
+    // ears, one of them flicks
+    const flick = Math.max(0, Math.sin(t * 9)) * ((t % 6) < 0.7 ? 0.16 : 0);
+    for (const side of [-1, 1]) {
+      c.save();
+      c.scale(side, 1);
+      c.rotate(side > 0 ? flick : 0);
+      shape(c, 'M38 -70C58 -112 88 -134 102 -128C116 -120 118 -70 108 -26Z', fur);
+      shape(c, 'M66 -76C78 -96 90 -106 96 -102C102 -96 102 -74 98 -52Z', inner, { line: 0 });
+      c.restore();
+    }
+    shape(c, 'M0 -88C80 -88 126 -48 126 8C126 62 78 90 0 90C-78 90 -126 62 -126 8C-126 -48 -80 -88 0 -88Z', fur, {
+      inside: [['M-140 40C-60 84 70 78 116 -30L150 100H-140Z', shade], [oval(look, 44, 44, 30), muzzle]],
+    });
+    stroke(c, 'M-16 -84v26M0 -86v34M16 -84v26', 6, stripe);
+    // face
+    const shut = blink(t);
+    for (const side of [-1, 1]) {
+      const ex = side * 54 + look;
+      if (shut > 0.6) stroke(c, `M${ex - 20} 8q20 14 40 0`, 6);
+      else {
+        c.fillStyle = INK;
+        c.fill(oval(ex, 6, 21, 27 * (1 - shut)));
+        c.fillStyle = '#fff';
+        c.fill(oval(ex - 6, -4, 8, 9 * (1 - shut)));
+        c.fill(oval(ex + 7, 14, 4, 4 * (1 - shut)));
+      }
+      c.fillStyle = 'rgba(255,92,140,.5)';
+      c.fill(oval(side * 88 + look * 0.8, 38, 17, 10));
+    }
+    shape(c, `M${look - 9} 28h18l-9 10Z`, '#c4487f', { line: 4 });
+    stroke(c, `M${look - 20} 44q10 12 20 -4q10 16 20 4`, 5);
   }
 
   // ---------- 2. Moon Nap ----------
@@ -227,12 +230,31 @@ var LunaScenes = (() => {
       }
     });
   }
-  function cloud(c, x, y, s) {
+  function cloud(c, x, y, s, color = '#7f86d6', alpha = 0.3) {
     at(c, x, y, 0, s, () => {
-      c.globalAlpha = 0.3;
-      shape(c, 'M-130 30C-170 30 -170 -20 -124 -18C-116 -66 -44 -72 -24 -36C6 -74 78 -60 82 -14C130 -22 140 30 100 30Z', '#7f86d6', { line: 0 });
+      c.globalAlpha = alpha;
+      shape(c, 'M-130 30C-170 30 -170 -20 -124 -18C-116 -66 -44 -72 -24 -36C6 -74 78 -60 82 -14C130 -22 140 30 100 30Z', color, { line: 0 });
       c.globalAlpha = 1;
     });
+  }
+  function dragonHead(c, t, { skin, dark, horn, fin, awake }) {
+    shape(c, 'M20 -46C34 -78 62 -88 74 -82C74 -62 60 -40 42 -28Z', horn, { line: 5 });
+    shape(c, 'M-24 -50C-26 -82 -8 -104 6 -104C14 -86 10 -62 4 -46Z', horn, { line: 5 });
+    shape(c, 'M-4 -58C46 -58 74 -26 70 14C66 50 30 62 -14 62C-66 62 -94 44 -92 14C-90 -10 -66 -16 -54 -32C-42 -50 -24 -58 -4 -58Z', skin, {
+      inside: [['M-100 40C-30 56 40 40 64 -20L90 80H-100Z', dark]],
+    });
+    shape(c, 'M56 -8C78 -26 102 -26 112 -16C106 4 86 20 62 18Z', fin, { line: 5 });
+    const shut = awake ? blink(t, 4.9) : 1;
+    if (shut > 0.6) stroke(c, 'M-10 2q18 16 36 0M-60 -2q8 9 17 3', 6);
+    else {
+      c.fillStyle = INK; c.fill(oval(8, -4, 15, 20 * (1 - shut))); c.fill(oval(-52, -4, 9, 15 * (1 - shut)));
+      c.fillStyle = '#fff'; c.fill(oval(3, -11, 6, 7 * (1 - shut))); c.fill(oval(-55, -9, 3.5, 5 * (1 - shut)));
+    }
+    stroke(c, 'M-82 30q18 14 42 6', 5);
+    c.fillStyle = INK;
+    c.fill(oval(-76, 10, 4, 5));
+    c.fillStyle = 'rgba(255,110,140,.5)';
+    c.fill(oval(8, 26, 17, 10));
   }
   function dragon(c, t) {
     const skin = '#8fe3cf', dark = '#5cb9ac', horn = '#ffe3b8';
@@ -257,18 +279,7 @@ var LunaScenes = (() => {
     c.restore();
     // head resting on the moon
     at(c, -78, 6 - breath * 2, 0.04, 1, () => {
-      shape(c, 'M20 -46C34 -78 62 -88 74 -82C74 -62 60 -40 42 -28Z', horn, { line: 5 });
-      shape(c, 'M-24 -50C-26 -82 -8 -104 6 -104C14 -86 10 -62 4 -46Z', horn, { line: 5 });
-      shape(c, 'M-4 -58C46 -58 74 -26 70 14C66 50 30 62 -14 62C-66 62 -94 44 -92 14C-90 -10 -66 -16 -54 -32C-42 -50 -24 -58 -4 -58Z', skin, {
-        inside: [['M-100 40C-30 56 40 40 64 -20L90 80H-100Z', dark]],
-      });
-      shape(c, 'M56 -8C78 -26 102 -26 112 -16C106 4 86 20 62 18Z', '#ffb9c6', { line: 5 });
-      stroke(c, 'M-10 2q18 16 36 0M-60 -2q8 9 17 3', 6);
-      stroke(c, 'M-82 30q18 14 42 6', 5);
-      c.fillStyle = INK;
-      c.fill(oval(-76, 10, 4, 5));
-      c.fillStyle = 'rgba(255,110,140,.5)';
-      c.fill(oval(8, 26, 17, 10));
+      dragonHead(c, t, { skin, dark, horn, fin: '#ffb9c6' });
       // snooze bubble
       const r = 13 + breath * 9;
       const b = oval(-82 - r, 8 - r * 0.4, r);
@@ -379,11 +390,484 @@ var LunaScenes = (() => {
     shape(c, oval(24, 0, 12, 6), fur, { line: 5 });
   }
 
+  // ---------- 4. Dragon Flight ----------
+  function dragonFlight(c, w, h, t) {
+    sky(c, w, h, t, '#3a2467', '#0c0a2a');
+    const { x, y, s } = stage(w, h);
+    at(c, x + 20 * s, y - 60 * s, 0, s, () => {
+      shape(c, oval(0, 0, 250), '#ffd9c2', { line: 0, inside: [[oval(-90, -70, 44), '#f7bfae'], [oval(90, 80, 60), '#f7bfae'], [oval(110, -110, 26), '#f7bfae']] });
+    });
+    const flap = Math.sin(t * 2.6);
+    const colors = { skin: '#8f8cf0', dark: '#6660c9', horn: '#ffe3b8', fin: '#ff9fc4', awake: true };
+    const wing = (color, dark) => {
+      c.save();
+      c.rotate(-0.1 + flap * 0.16);
+      c.scale(1, 0.72 + flap * 0.3);
+      shape(c, 'M-30 16C-50 -90 -10 -190 50 -226C84 -186 150 -166 214 -170C180 -136 168 -104 172 -70C134 -78 104 -56 96 -20C70 -28 48 -10 44 22Z', color, { inside: [['M172 -70C120 -100 40 -60 -20 20H60L190 -40Z', dark]] });
+      stroke(c, 'M50 -226C30 -150 20 -60 20 10M50 -220C100 -150 140 -100 170 -72M46 -200C70 -120 86 -70 96 -22', 5);
+      c.restore();
+    };
+    at(c, x + 20 * s, y - flap * 14 * s, -0.06 + Math.sin(t * 0.7) * 0.03, s * 0.92, () => {
+      at(c, 26, -34, 0.18, 0.9, () => wing('#d98ab8', '#b86a9c'));
+      // tail and body in one long shape
+      const sway = Math.sin(t * 1.7) * 14;
+      at(c, 296, -40 + sway, 0.5, 1, () => shape(c, 'M-10 10C-10 -20 20 -44 50 -46C50 -14 34 14 4 24Z', '#ff9fc4'));
+      for (const [bx, by, r] of [[70, -44, 0.2], [124, -14, 0.5], [178, 8, 0.2]]) at(c, bx, by, r, 1, () => shape(c, 'M-18 14L0 -24L18 14Z', '#ff9fc4', { line: 5 }));
+      shape(c, `M-130 -30C-60 -64 50 -60 110 -16C170 26 236 20 ${298} ${-48 + sway}C296 40 210 90 120 62C40 96 -80 86 -130 40Z`, colors.skin, {
+        inside: [['M-150 26C-40 70 60 40 130 34C200 60 260 40 310 -20V110H-150Z', '#ffe3b8'], ['M-150 60C-40 96 60 72 130 56L300 60V120H-150Z', '#e8bd96']],
+      });
+      for (const [lx, k] of [[-66, 0], [70, 1]]) at(c, lx, 62, 0.5 + Math.sin(t * 1.7 + k) * 0.12, 1, () => shape(c, 'M-20 -16C-22 20 -14 48 4 50C26 50 28 20 22 -16Z', colors.skin, { inside: [['M8 -20H40V60H4Z', colors.dark]] }));
+      shape(c, 'M-60 -46C-110 -56 -120 -96 -150 -120L-206 -70C-200 -20 -160 46 -86 60Z', colors.skin, { line: 0 });
+      stroke(c, 'M-66 -47C-100 -56 -116 -84 -132 -104M-200 -50C-190 -10 -160 40 -100 62');
+      at(c, -180, -112, 0.02 + Math.sin(t * 1.3) * 0.05, 1.1, () => dragonHead(c, t, colors));
+      at(c, 0, -26, 0, 1, () => wing('#ffb3d1', '#e889b4'));
+    });
+    // clouds rushing past underneath
+    for (let i = 0; i < 6; i++) {
+      const cx = (((i / 6 + t * (0.02 + (i % 2) * 0.012)) % 1.3) - 0.15) * w;
+      cloud(c, cx, h * (0.9 + (i % 3) * 0.05), s * (1.6 + (i % 3) * 0.5), i % 2 ? '#b99be8' : '#8f86de', 0.55);
+    }
+  }
+
+  // ---------- 5. Star Fishing ----------
+  function starFishing(c, w, h, t) {
+    sky(c, w, h, t, '#123c5c', '#04101f');
+    const { x, y, s } = stage(w, h);
+    at(c, x + 60 * s, y + Math.sin(t * 0.6) * 10 * s, 0, s * 0.95, () => {
+      const tug = Math.sin(t * 1.5), pull = (t % 7) < 1 ? Math.sin((t % 7) * Math.PI) * 60 : 0;
+      // rod, line and catch
+      const tipY = -170 + tug * 5 + pull * 0.2;
+      stroke(c, `M-20 -10Q-150 -170 -250 ${tipY}`, 13);
+      stroke(c, `M-20 -10Q-150 -170 -250 ${tipY}`, 5, '#d79a6b');
+      const catchY = 120 + tug * 12 - pull;
+      stroke(c, `M-250 ${tipY}Q${-262 + tug * 6} 0 -250 ${catchY - 40}`, 3, '#dff3ff');
+      at(c, -250, catchY, tug * 0.16, 1, () => {
+        c.fillStyle = 'rgba(255,217,122,.18)';
+        c.fill(oval(0, 0, 78 + tug * 5));
+        shape(c, starPath(48, 0.55), '#ffd97a');
+        c.fillStyle = INK; c.fill(oval(-10, -2, 4, 6)); c.fill(oval(10, -2, 4, 6));
+        stroke(c, 'M-6 9q6 6 12 0', 4);
+      });
+      // cat
+      const fur = { fur: '#ffb46b', shade: '#e58d45', stripe: '#d9772f', muzzle: '#fff0dc', inner: '#ffd3c4' };
+      at(c, 118, 60, Math.sin(t * 1.1) * 0.14, 1, () => shape(c, 'M-20 10C50 20 100 -20 86 -80C82 -104 112 -112 120 -86C142 -10 90 60 -20 50Z', fur.fur, { inside: [['M84 -110H130V-66H80Z', fur.muzzle]] }));
+      shape(c, 'M-60 90C-80 -10 -30 -70 40 -70C110 -70 150 -10 130 90Z', fur.fur, { inside: [['M80 -80C110 -20 90 50 60 100H160V-80Z', fur.shade], [oval(20, 40, 44, 56), fur.muzzle]] });
+      at(c, 34, -112, -0.06 + Math.sin(t * 0.8) * 0.05, 0.92, () => catHead(c, t, -12 + Math.sin(t * 0.5) * 6, fur));
+      shape(c, 'M-50 0C-60 -30 -20 -44 0 -22C14 -4 0 18 -20 18C-36 18 -46 12 -50 0Z', fur.fur);
+      // the cloud it sits on
+      shape(c, 'M-150 160C-216 160 -210 78 -146 84C-130 34 -50 40 -30 76C10 40 90 40 110 80C150 44 230 70 214 118C250 150 210 176 176 166Z', '#e9f3ff', { inside: [['M-220 130C-100 150 100 150 250 100V200H-220Z', '#b9cdea']] });
+    });
+  }
+
+  // ---------- 6. Teacup Saucer ----------
+  function teacupSaucer(c, w, h, t) {
+    sky(c, w, h, t, '#0f4a4a', '#03151a');
+    const { x, y, s } = stage(w, h);
+    at(c, far(w, h).x, far(w, h).y + Math.sin(t * 0.4) * 6, -0.3, s, () => ringed(c));
+    at(c, x + Math.sin(t * 0.5) * 18 * s, y - 20 * s + Math.sin(t * 1.1) * 12 * s, Math.sin(t * 0.8) * 0.07, s, () => {
+      // light beam with a cookie floating up it
+      const g = c.createLinearGradient(0, 80, 0, 330);
+      g.addColorStop(0, 'rgba(255,240,160,.6)');
+      g.addColorStop(1, 'rgba(255,240,160,0)');
+      c.fillStyle = g;
+      c.fill(new Path2D('M-90 90H90L170 330H-170Z'));
+      const k = (t * 0.16) % 1;
+      c.globalAlpha = Math.min(1, k * 5, (1 - k) * 5);
+      at(c, Math.sin(t) * 14, 290 - k * 170, t * 0.7, 1 - k * 0.3, () => shape(c, oval(0, 0, 36), '#e0a566', { line: 5, inside: [[oval(-12, -10, 6), '#6b3f2a'], [oval(12, -4, 7), '#6b3f2a'], [oval(-2, 16, 6), '#6b3f2a']] }));
+      c.globalAlpha = 1;
+      // steam
+      for (let i = 0; i < 3; i++) {
+        const q = (t * 0.25 + i / 3) % 1;
+        c.globalAlpha = Math.sin(q * Math.PI) * 0.8;
+        at(c, 96 + Math.sin(q * 6 + i) * 14, -110 - q * 130, 0, 0.5 + q * 0.6, () => shape(c, 'M0 18C-40 -8 -22 -36 0 -16C22 -36 40 -8 0 18Z', '#ffd3e4', { line: 0 }));
+        c.globalAlpha = 1;
+      }
+      // little alien
+      const bob = Math.sin(t * 1.6) * 5;
+      at(c, -14, -120 + bob, Math.sin(t * 0.9) * 0.05, 1, () => {
+        for (const side of [-1, 1]) {
+          const tip = side * 58 + Math.sin(t * 2 + side) * 6;
+          stroke(c, `M${side * 30} -70Q${side * 34} -110 ${tip} -118`, 7);
+          shape(c, oval(tip, -120, 14), '#ffd97a', { line: 5 });
+        }
+        shape(c, 'M0 -88C70 -88 108 -44 104 10C102 70 60 110 0 110C-60 110 -102 70 -104 10C-108 -44 -70 -88 0 -88Z', '#b5e86f', { inside: [['M-120 60C-20 70 60 30 80 -80H130V130H-120Z', '#8ec64e']] });
+        const shut = blink(t, 3.9);
+        for (const side of [-1, 1]) {
+          if (shut > 0.6) stroke(c, `M${side * 44 - 20} 0q20 14 40 0`);
+          else {
+            c.fillStyle = INK; c.fill(oval(side * 44, -4, 25, 31 * (1 - shut)));
+            c.fillStyle = '#fff'; c.fill(oval(side * 44 - 8, -15, 9, 10 * (1 - shut))); c.fill(oval(side * 44 + 8, 7, 4));
+          }
+          c.fillStyle = 'rgba(255,110,140,.5)'; c.fill(oval(side * 78, 26, 14, 9));
+        }
+        shape(c, 'M-14 26Q0 34 14 26Q12 48 0 48Q-12 48 -14 26Z', '#d9586f', { line: 5 });
+      });
+      // cup and saucer
+      stroke(c, 'M146 -44C230 -60 226 50 118 44', 34);
+      stroke(c, 'M146 -44C230 -60 226 50 118 44', 21, '#ffb9c6');
+      shape(c, 'M-250 74C-250 50 250 50 250 74C230 122 100 128 0 128C-100 128 -230 122 -250 74Z', '#fff0f5', { inside: [['M-250 94C-100 116 100 116 250 88V140H-250Z', '#d8b7d8']] });
+      for (let i = 0; i < 5; i++) shape(c, oval(-160 + i * 80, 92 + Math.sin((i / 4) * Math.PI) * 12, 13, 9), (i + Math.floor(t * 2)) % 2 ? '#ffd97a' : '#8fe3cf', { line: 5 });
+      shape(c, 'M-160 -64H160C160 30 110 80 60 80H-60C-110 80 -160 30 -160 -64Z', '#ffb9c6', { inside: [['M90 -70C90 10 40 60 -60 90H170V-70Z', '#e58fa8'], ['M-170 -70H170V-44H-170Z', '#fff0f5']] });
+      for (const [sx, sy] of [[-90, 0], [-10, 24], [74, -4]]) at(c, sx, sy, 0.2, 1, () => shape(c, starPath(20, 0.52), '#fff0f5', { line: 0 }));
+    });
+  }
+
+  // ---------- 7. Jelly Drift ----------
+  function jellyDrift(c, w, h, t) {
+    sky(c, w, h, t, '#2a1a66', '#070318');
+    const { x, y, s } = stage(w, h);
+    const p = far(w, h);
+    jelly(c, p.x, p.y, s * 0.5, t + 2, '#8fd0ff', '#5b9be0');
+    if (w >= 760) jelly(c, w * 0.3, h * 0.78, s * 0.36, t + 4, '#ffd08a', '#e8a052');
+    jelly(c, x, y - 60 * s, s * 1.15, t, '#ff9fd8', '#cf6bc0');
+  }
+  function jelly(c, x, y, s, t, color, dark) {
+    const pulse = Math.sin(t * 1.8);
+    at(c, x + Math.sin(t * 0.4) * 16 * s, y - pulse * 14 * s, Math.sin(t * 0.5) * 0.12, s, () => {
+      const glow = c.createRadialGradient(0, -20, 60, 0, -20, 290);
+      glow.addColorStop(0, color + '66');
+      glow.addColorStop(1, color + '00');
+      c.fillStyle = glow;
+      c.fill(oval(0, -20, 290));
+      for (let i = 0; i < 6; i++) {
+        const tx = -100 + i * 40, long = i % 2 ? 230 : 170;
+        const p = new Path2D();
+        p.moveTo(tx, 20);
+        for (let d = 10; d <= long; d += 10) p.lineTo(tx * (1 - d / 700) + Math.sin(d * 0.035 - t * 2.2 + i) * (d * 0.1), 20 + d);
+        stroke(c, p, i % 2 ? 14 : 20);
+        stroke(c, p, i % 2 ? 5 : 10, i % 2 ? '#fff0fb' : color);
+      }
+      c.save();
+      c.scale(1 + pulse * 0.05, 1 - pulse * 0.06);
+      shape(c, 'M-140 30C-160 -80 -90 -150 0 -150C90 -150 160 -80 140 30Q116 54 93 30Q70 54 46 30Q23 54 0 30Q-23 54 -46 30Q-70 54 -93 30Q-116 54 -140 30Z', color, {
+        inside: [['M-160 10C-40 40 90 0 110 -130L190 -100V80H-160Z', dark], [oval(-70, -96, 26, 15, -0.6), '#ffffffcc'], [oval(-104, -62, 8), '#ffffffcc'], [oval(40, -110, 12), '#ffffff55'], [oval(78, -76, 9), '#ffffff55']],
+      });
+      const shut = blink(t, 4.7);
+      for (const side of [-1, 1]) {
+        if (shut > 0.6) stroke(c, `M${side * 42 - 13} -34q13 9 26 0`);
+        else { c.fillStyle = INK; c.fill(oval(side * 42, -36, 13, 17 * (1 - shut))); c.fillStyle = '#fff'; c.fill(oval(side * 42 - 4, -42, 5)); }
+        c.fillStyle = 'rgba(255,70,120,.45)'; c.fill(oval(side * 70, -16, 14, 8));
+      }
+      stroke(c, 'M-11 -22q11 12 22 0', 5);
+      c.restore();
+    });
+  }
+
+  // ---------- 8. Sky Whale ----------
+  function skyWhale(c, w, h, t) {
+    sky(c, w, h, t, '#173a7a', '#050c26');
+    const { x, y, s } = stage(w, h);
+    for (let i = 0; i < 3; i++) cloud(c, (((i * 0.44 + t * 0.008) % 1.3) - 0.15) * w, h * [0.25, 0.86, 0.7][i], s * [0.9, 1.5, 0.8][i]);
+    at(c, x - 10 * s, y + 30 * s + Math.sin(t * 0.7) * 16 * s, Math.sin(t * 0.7 + 1) * 0.05, s * 0.95, () => {
+      // spout of stars
+      for (let i = 0; i < 5; i++) {
+        const k = (t * 0.35 + i / 5) % 1, side = i % 2 ? 1 : -1;
+        c.globalAlpha = 1 - k;
+        at(c, -150 + side * k * 60, -120 - Math.sin(k * 2.4) * 130, t + i, 1, () => shape(c, starPath(15, 0.52), '#ffd97a', { line: 4 }));
+        c.globalAlpha = 1;
+      }
+      // tail
+      at(c, 216, 10, Math.sin(t * 1.3) * 0.13, 1, () => {
+        shape(c, 'M66 -66C40 -120 60 -160 100 -170C110 -140 112 -110 98 -84C130 -110 164 -110 186 -90C166 -50 120 -36 84 -46Z', '#7db4f0', { inside: [['M90 -80C120 -70 160 -90 190 -100V-20H70Z', '#5689cf']] });
+        shape(c, 'M-60 -50C10 -30 50 -40 62 -80L98 -50C90 20 30 70 -60 80Z', '#7db4f0', { line: 0, inside: [['M-60 40C20 40 70 0 90 -60L120 90H-60Z', '#5689cf']] });
+        stroke(c, 'M-40 -44C10 -30 50 -40 64 -74M94 -52C88 20 30 68 -50 80');
+      });
+      // garden on its back
+      at(c, 60, -112, 0.06, 0.95, () => house(c, t));
+      at(c, -38, -122, -0.08, 0.85, () => tree(c, t));
+      at(c, 138, -88, 0.2, 0.9, () => pine(c));
+      at(c, 184, -60, 0.35, 0.8, () => mushroom(c));
+      at(c, -84, -118, -0.12, 1, () => flower(c, t));
+      const body = 'M-290 10C-290 -90 -180 -128 -40 -128C100 -128 210 -70 226 0C230 70 120 136 -50 136C-200 136 -290 90 -290 10Z';
+      shape(c, body, '#7db4f0', {
+        inside: [['M-300 40C-180 70 40 70 230 10V150H-300Z', '#eef6ff'], ['M-300 100C-140 116 60 110 230 40V150H-300Z', '#bcd2ee'], ['M-110 -140C-100 -100 -60 -112 -30 -100C10 -86 40 -108 80 -92C120 -76 160 -72 176 -40L230 -60V-150H-110Z', '#9fdc7c']],
+      });
+      stroke(c, 'M-240 92C-170 116 -110 118 -60 112M-226 72C-160 94 -100 96 -50 90', 4, '#8fa9cc');
+      // face
+      const shut = blink(t, 5.1);
+      if (shut > 0.6) stroke(c, 'M-206 6q18 13 36 0');
+      else { c.fillStyle = INK; c.fill(oval(-188, 2, 17, 23 * (1 - shut))); c.fillStyle = '#fff'; c.fill(oval(-194, -6, 7, 8 * (1 - shut))); c.fill(oval(-182, 10, 3.5)); }
+      stroke(c, 'M-284 34C-250 60 -210 58 -186 44');
+      c.fillStyle = 'rgba(255,110,140,.5)'; c.fill(oval(-150, 30, 19, 11));
+      at(c, -40, 74, 0.3 + Math.sin(t * 1.3) * 0.22, 1, () => shape(c, 'M-34 -14C-30 40 10 92 60 96C74 60 50 10 28 -18Z', '#7db4f0', { inside: [['M10 -20C20 30 40 60 70 100L90 -20Z', '#5689cf']] }));
+    });
+  }
+
+  // ---------- 9. Balloon Bear ----------
+  function balloonBear(c, w, h, t) {
+    sky(c, w, h, t, '#5b2a5e', '#150a26');
+    const { x, y, s } = stage(w, h);
+    for (let i = 0; i < 4; i++) cloud(c, (((i * 0.33 + t * 0.006) % 1.3) - 0.15) * w, h * [0.3, 0.9, 0.72, 0.84][i], s * [0.8, 1.7, 0.9, 1.2][i], '#e29ac0', 0.35);
+    at(c, x, y - 70 * s + Math.sin(t * 0.7) * 18 * s, Math.sin(t * 0.6) * 0.05, s * 0.86, () => {
+      stroke(c, 'M-96 60L-66 190M96 60L66 190M-34 90L-30 190M34 90L30 190', 6, '#e8c9a8');
+      const balloon = 'M0 -260C130 -260 196 -170 190 -80C184 10 100 60 62 110H-62C-100 60 -184 10 -190 -80C-196 -170 -130 -260 0 -260Z';
+      shape(c, balloon, '#ff8fa8', {
+        inside: [['M-60 -270C-130 -150 -110 0 -50 120H-10C-40 0 -50 -150 -20 -270Z', '#fff0dc'], ['M60 -270C130 -150 110 0 50 120H10C40 0 50 -150 20 -270Z', '#fff0dc'], ['M110 -270C150 -110 90 20 20 120H200V-270Z', 'rgba(120,30,100,.28)'], [oval(-120, -160, 18, 40, 0.5), 'rgba(255,255,255,.7)']],
+      });
+      shape(c, 'M-66 104H66L58 128H-58Z', '#8a6bd1');
+      const flame = 1 + Math.sin(t * 11) * 0.12;
+      at(c, 0, 172, 0, flame, () => shape(c, 'M-15 0C-20 -18 -4 -24 0 -40C6 -24 20 -18 15 0Z', '#ffd97a', { line: 4 }));
+      // bear
+      at(c, 0, 196, Math.sin(t * 1.1) * 0.05, 0.86, () => {
+        for (const side of [-1, 1]) shape(c, oval(side * 54, -48, 24), '#b98058', { inside: [[oval(side * 54, -46, 12), '#f0c7a0']] });
+        shape(c, 'M0 -72C54 -72 82 -40 82 0C82 44 50 66 0 66C-50 66 -82 44 -82 0C-82 -40 -54 -72 0 -72Z', '#b98058', { inside: [['M-90 40C0 50 60 10 70 -60H100V80H-90Z', '#966241'], [oval(0, 24, 34, 26), '#f0c7a0']] });
+        const shut = blink(t, 4.1);
+        for (const side of [-1, 1]) {
+          if (shut > 0.6) stroke(c, `M${side * 36 - 11} -6q11 8 22 0`, 5);
+          else { c.fillStyle = INK; c.fill(oval(side * 36, -6, 10, 13 * (1 - shut))); c.fillStyle = '#fff'; c.fill(oval(side * 36 - 3, -10, 4)); }
+          c.fillStyle = 'rgba(255,110,120,.5)'; c.fill(oval(side * 58, 14, 12, 7));
+        }
+        shape(c, oval(0, 12, 11, 8), INK, { line: 0 });
+        stroke(c, 'M-12 28q6 8 12 0q6 8 12 0', 5);
+      });
+      // waving paw
+      at(c, 70, 262, 0.5 + Math.sin(t * 4) * 0.28, 1, () => shape(c, 'M-18 10C-22 -40 -20 -78 2 -80C26 -78 24 -40 18 10Z', '#b98058', { inside: [[oval(2, -58, 11), '#f0c7a0']] }));
+      shape(c, 'M-86 250H86L70 344H-70Z', '#d79a6b', { inside: [['M30 240L10 350H100V240Z', '#b57a4d']] });
+      stroke(c, 'M-78 284H78M-74 314H74M-40 262V340M0 262V340M40 262V340', 4, '#8f5a36');
+      shape(c, 'M-96 240H96V264H-96Z', '#f0c08f');
+    });
+  }
+
+  // ---------- 10. Donut Float ----------
+  function donutFloat(c, w, h, t) {
+    sky(c, w, h, t, '#1b2f6b', '#080a24');
+    const { x, y, s } = stage(w, h);
+    // sweets drifting by
+    const p = far(w, h);
+    [['#ffb9c6', p.x, p.y, 1.1], ['#8fe3cf', w * 0.34, h * 0.8, 0.7], ['#ffd97a', w * 0.08, h * 0.72, 0.8]].forEach(([color, cx, cy, k], i) => {
+      if (i && w < 760) return;
+      at(c, cx, cy + Math.sin(t * 0.6 + i * 2) * 10, Math.sin(t * 0.4 + i) * 0.5, s * k, () => {
+        shape(c, 'M-44 0L-88 -30V30Z', color); shape(c, 'M44 0L88 -30V30Z', color);
+        shape(c, oval(0, 0, 50), color, { inside: [['M-60 -30Q0 10 60 -30V-6Q0 34 -60 -6Z', '#fff'], [oval(20, 34, 60, 26), 'rgba(60,20,90,.22)']] });
+      });
+    });
+    at(c, x, y + 20 * s + Math.sin(t * 0.8) * 14 * s, Math.sin(t * 0.6) * 0.07, s * 1.05, () => {
+      const ring = () => {
+        shape(c, oval(0, 56, 250, 116), '#e8b377', { inside: [['M-260 90C-120 170 120 170 260 70V200H-260Z', '#c98d52']] });
+        shape(c, 'M-236 40C-230 -30 -120 -58 0 -58C120 -58 230 -30 236 40C234 84 200 70 184 92C164 118 136 96 110 116C84 138 50 110 20 128C-10 142 -40 112 -70 122C-104 132 -124 100 -156 104C-190 106 -232 86 -236 40Z', '#ff9fd0', { inside: [['M-240 70C-100 110 100 110 240 40V160H-240Z', '#e57bb5']] });
+        const colors = ['#fff0dc', '#ffd97a', '#8fe3cf', '#a9b8ff'];
+        for (let i = 0; i < 26; i++) {
+          const a = (i / 26) * TAU, far2 = i % 2 ? 0.88 : 0.66;
+          at(c, Math.cos(a) * 224 * far2, 30 + Math.sin(a) * 84 * far2, i * 1.7, 1, () => { stroke(c, 'M-7 0H7', 8, colors[i % 4]); });
+        }
+        shape(c, oval(0, 18, 118, 40), '#8a4f6e');
+      };
+      ring();
+      // axolotl sitting in the hole
+      const skin = '#ffd0dc', dark = '#eda3ba';
+      shape(c, 'M-84 60C-92 -10 -60 -60 0 -60C60 -60 92 -10 84 60Z', skin, { inside: [['M40 -70C70 -10 50 40 20 70H100V-70Z', dark]] });
+      at(c, 0, -112 + Math.sin(t * 1.6) * 3, Math.sin(t * 0.7) * 0.06, 1, () => {
+        for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+          c.save();
+          c.scale(side, 1);
+          at(c, 104, -34 + i * 30, -0.6 + i * 0.5 + Math.sin(t * 1.8 + i * 0.8) * 0.12, 1, () => shape(c, 'M-14 -12C20 -26 56 -26 78 -8C60 -2 60 2 70 12C40 16 10 18 -14 12Z', '#ff7fa8', { line: 5 }));
+          c.restore();
+        }
+        shape(c, 'M0 -82C84 -82 130 -44 130 4C130 52 82 78 0 78C-82 78 -130 52 -130 4C-130 -44 -84 -82 0 -82Z', skin, { inside: [['M-140 40C-40 70 80 50 116 -40L150 90H-140Z', dark]] });
+        const shut = blink(t, 4.5);
+        for (const side of [-1, 1]) {
+          if (shut > 0.6) stroke(c, `M${side * 70 - 14} -4q14 10 28 0`);
+          else { c.fillStyle = INK; c.fill(oval(side * 70, -4, 14, 18 * (1 - shut))); c.fillStyle = '#fff'; c.fill(oval(side * 70 - 4, -10, 5.5)); }
+          c.fillStyle = 'rgba(255,80,130,.45)'; c.fill(oval(side * 88, 26, 16, 9));
+        }
+        stroke(c, 'M-30 18Q0 44 30 18');
+      });
+      // front of the donut goes over its tummy
+      c.save();
+      const front = new Path2D('M-300 18H-118');
+      front.ellipse(0, 18, 118, 40, 0, Math.PI, 0, true);
+      front.lineTo(300, 18); front.lineTo(300, 220); front.lineTo(-300, 220); front.closePath();
+      c.clip(front);
+      ring();
+      c.restore();
+      stroke(c, 'M-118 18A118 40 0 0 0 118 18');
+      for (const side of [-1, 1]) at(c, side * 104, 22, side * -0.5, 1, () => shape(c, oval(0, 0, 25, 34), skin, { inside: [[oval(6, 24, 30, 18), dark]] }));
+    });
+  }
+
+  // ---------- 11. Cozy Desk ----------
+  function cozyDesk(c, w, h, t) {
+    const space = INK;
+    INK = '#54382c';
+    const { x, y, s } = stage(w, h);
+    const edge = y - 40 * s;
+    c.fillStyle = '#f8e6d2';
+    c.fillRect(0, 0, w, h);
+    // sunshine from the window, with dust drifting through it
+    c.fillStyle = 'rgba(255,250,236,.6)';
+    c.fill(new Path2D(`M${w * 0.3} 0H${w * 0.5}L${w * 0.32} ${edge}H${w * 0.06}Z`));
+    c.fill(new Path2D(`M${w * 0.54} 0H${w * 0.62}L${w * 0.46} ${edge}H${w * 0.36}Z`));
+    c.fillStyle = '#fff';
+    for (let i = 0; i < 40; i++) {
+      const d = STARS[i];
+      c.globalAlpha = 0.35 + 0.35 * Math.sin(t + d.phase);
+      c.fill(oval(((d.x + t * d.speed * 3) % 1) * w, (((d.y - t * d.speed * 2) % 1) + 1) % 1 * edge, 1.5 + d.r * 1.6));
+    }
+    c.globalAlpha = 1;
+    // shelf with plants
+    const p = far(w, h);
+    at(c, p.x, p.y + 40 * s, 0, s, () => {
+      shape(c, 'M-190 0H190V24H-190Z', '#dcae87', { inside: [['M-190 14H190V30H-190Z', '#c39069']] });
+      for (const [px, k] of [[-104, 0], [96, 1.5]]) {
+        for (let i = -2; i <= 2; i++) at(c, px, -66, i * 0.42 + Math.sin(t * 0.9 + i + k) * 0.05, 1, () => shape(c, 'M0 0C-22 -26 -16 -62 0 -78C16 -62 22 -26 0 0Z', i % 2 ? '#a9bf8b' : '#8fa873', { line: 5 }));
+        shape(c, `M${px - 44} -72H${px + 44}L${px + 32} -3H${px - 32}Z`, '#f3cdb2', { inside: [[`M${px + 14} -80L${px} 0H${px + 60}V-80Z`, '#dda98a']] });
+        c.fillStyle = INK; c.fill(oval(px - 12, -40, 3.5)); c.fill(oval(px + 12, -40, 3.5));
+        stroke(c, `M${px - 5} -34q5 5 10 0`, 3.5);
+      }
+      // a sleepy bun friend
+      const puff = 1 + Math.sin(t * 1.4) * 0.03;
+      at(c, -4, -2, 0, 1, () => { c.scale(1 / puff, puff); shape(c, 'M-46 0C-62 -50 -26 -70 0 -66C26 -70 62 -50 46 0Z', '#fffaf2', { line: 5, inside: [['M-60 -10C0 6 30 -10 50 -50L70 10H-60Z', '#eddccb']] }); stroke(c, 'M-22 -30q6 5 12 0M10 -30q6 5 12 0M-6 -22q3 4 6 0q3 4 6 0', 4); });
+    });
+    // desk
+    c.fillStyle = '#e8bd97';
+    c.fillRect(0, edge, w, h - edge);
+    c.fillStyle = '#f2cfae';
+    c.fillRect(0, edge, w, 12 * s);
+    stroke(c, `M-10 ${edge}H${w + 10}`, 5 * s);
+    for (let i = 0; i < 4; i++) stroke(c, `M${w * (0.05 + i * 0.27)} ${edge + (60 + (i % 2) * 90) * s}h${w * 0.12}`, 3, '#d9a67d');
+
+    at(c, x, y, 0, s, () => {
+      // cat mug full of pens
+      at(c, -150, -40, 0, 1, () => {
+        [['#c98f86', -0.34, -30], ['#a99bc4', -0.12, -12], ['#f0c97d', 0.06, 8], ['#9db58c', 0.24, 26], ['#d6b59b', 0.42, 40]].forEach(([color, r, px]) =>
+          at(c, px, -80, r, 1, () => { shape(c, 'M-10 20V-86L0 -106L10 -86V20Z', color, { line: 5 }); stroke(c, 'M-10 -70H10', 4); }));
+        stroke(c, 'M70 -64C120 -76 124 6 66 0', 27); stroke(c, 'M70 -64C120 -76 124 6 66 0', 15, '#fffaf2');
+        shape(c, 'M-80 -100H80C88 -10 66 44 0 44C-66 44 -88 -10 -80 -100Z', '#fffaf2', { inside: [['M50 -110C50 -20 20 20 -60 40V60H100V-110Z', '#ecd9c6']] });
+        c.fillStyle = '#e6b48f'; c.fill(new Path2D('M-70 -92C-66 -62 -38 -66 -34 -96ZM70 -92C66 -62 38 -66 34 -96Z'));
+        c.fillStyle = INK; c.fill(oval(-30, -30, 7)); c.fill(oval(30, -30, 7));
+        stroke(c, 'M-10 -18q5 8 10 0q5 8 10 0', 5);
+        c.fillStyle = 'rgba(240,130,120,.45)'; c.fill(oval(-50, -12, 13, 8)); c.fill(oval(50, -12, 13, 8));
+      });
+      // iced coffee
+      at(c, 236, 0, 0, 1, () => {
+        stroke(c, 'M10 -110L34 -220', 19); stroke(c, 'M10 -110L34 -220', 9, '#9db58c');
+        shape(c, 'M-66 -130H66L48 76H-48Z', '#fff6ea', { inside: [['M-70 -84Q-34 -96 0 -84T70 -84V80H-70Z', '#cf9a70'], ['M-70 -20Q-30 0 10 -20T70 -16V80H-70Z', '#a86f4a'], ['M34 -140L14 90H80V-140Z', 'rgba(90,40,20,.16)']] });
+        const bob = Math.sin(t * 1.2) * 4;
+        at(c, -20, -66 + bob, 0.3, 1, () => shape(c, 'M-17 -17H17V17H-17Z', 'rgba(255,255,255,.55)', { line: 4 }));
+        at(c, 22, -56 - bob, -0.4, 1, () => shape(c, 'M-15 -15H15V15H-15Z', 'rgba(255,255,255,.55)', { line: 4 }));
+        shape(c, 'M-78 -146H78V-126H-78Z', '#fffaf2');
+      });
+      // open notebook
+      shape(c, 'M-300 236L-230 96Q-110 70 0 100Q110 70 214 96L290 236Q140 206 0 240Q-150 206 -300 236Z', '#fffaf0', { inside: [['M0 90L0 250H60L30 90Z', '#ecdcc6'], ['M-310 224Q-150 190 0 226Q140 190 300 224V260H-310Z', '#ecdcc6']] });
+      stroke(c, 'M0 100V238');
+      stroke(c, 'M-200 124Q-110 106 -40 122M-214 150Q-120 130 -40 146M-228 178Q-130 156 -40 172M60 206Q140 186 244 204', 4, '#dcbfa3');
+      at(c, -120, 200, -0.1, 1, () => { stroke(c, 'M-60 0L50 0', 22); stroke(c, 'M-60 0L50 0', 11, '#c98f86'); });
+      inkyCat(c, t);
+    });
+    INK = space;
+  }
+  // A stretchy black kitten, bottom in the air
+  function inkyCat(c, t) {
+    const fur = '#3b2f33', light = '#544548';
+    const wag = Math.sin(t * 1.7);
+    const p = new Path2D(`M168 84C214 60 ${196 + wag * 22} 14 ${222 + wag * 30} -16`);
+    stroke(c, p, 34, '#241a1d'); stroke(c, p, 24, fur);
+    const line = { line: 5, ink: '#241a1d' };
+    shape(c, 'M140 90C176 100 188 150 184 176C180 192 140 192 138 174Z', fur, line);
+    shape(c, 'M-60 178C-70 110 0 104 60 78C120 50 184 60 186 110C188 158 150 184 90 186Z', fur, { ...line, inside: [['M-20 120C50 100 100 60 160 76L150 50L-20 90Z', light]] });
+    const knead = Math.sin(t * 2.2) * 5;
+    shape(c, oval(-116, 182 + knead, 32, 17), fur, line);
+    shape(c, oval(-34, 188 - knead, 32, 17), fur, line);
+    at(c, -72, 124 + Math.sin(t * 1.4) * 2, -0.08 + Math.sin(t * 0.6) * 0.05, 1, () => {
+      const flick = (t % 5) < 0.5 ? Math.sin(t * 25) * 0.1 : 0;
+      for (const side of [-1, 1]) { c.save(); c.scale(side, 1); c.rotate(side > 0 ? flick : 0); shape(c, 'M22 -48L62 -90L74 -22Z', fur, line); shape(c, 'M42 -54L58 -72L62 -40Z', '#c98f86', { line: 0 }); c.restore(); }
+      shape(c, 'M0 -60C52 -60 82 -32 82 4C82 42 50 58 0 58C-50 58 -82 42 -82 4C-82 -32 -52 -60 0 -60Z', fur, { ...line, inside: [[oval(-20, -52, 44, 18), light]] });
+      const shut = blink(t, 3.8), look = Math.sin(t * 0.7) * 5;
+      for (const side of [-1, 1]) {
+        if (shut > 0.6) stroke(c, `M${side * 36 - 14} 4q14 10 28 0`, 5, '#fff6ea');
+        else { c.fillStyle = '#fff6ea'; c.fill(oval(side * 36, 2, 21, 22 * (1 - shut))); c.fillStyle = '#241a1d'; c.fill(oval(side * 36 + look, 4, 13, 15 * (1 - shut))); c.fillStyle = '#fff'; c.fill(oval(side * 36 + look - 4, -3, 4.5)); }
+        c.fillStyle = 'rgba(240,120,120,.4)'; c.fill(oval(side * 58, 26, 11, 7));
+      }
+      shape(c, 'M-6 22H6L0 29Z', '#e39a94', { line: 0 });
+      stroke(c, 'M-10 34q5 6 10 -2q5 8 10 2', 4, '#fff6ea');
+    });
+  }
+
+  // ---------- 12. Sea Dragon ----------
+  function seaDragon(c, w, h, t) {
+    c.fillStyle = '#e2f1fd';
+    c.fillRect(0, 0, w, h);
+    // slow ribbons of colour
+    const ribbon = (base, size, phase, color, line) => {
+      const p = new Path2D();
+      const edge = (i) => h * base + Math.sin((i / 12) * 5.2 + phase + t * 0.14) * h * size;
+      p.moveTo(-20, line ? edge(0) : h + 20);
+      for (let i = 0; i <= 40; i++) p.lineTo((i / 40) * (w + 40) - 20, edge(i * 0.6));
+      if (line) return stroke(c, p, 3, color);
+      p.lineTo(w + 20, h + 20);
+      c.fillStyle = color;
+      c.fill(p);
+    };
+    ribbon(0.34, 0.16, 0.4, '#cfe7fb'); ribbon(0.36, 0.17, 0.8, '#ffffffcc', true);
+    ribbon(0.6, 0.13, 2.1, '#b3d8f6'); ribbon(0.58, 0.14, 2.5, '#ffffffcc', true);
+    ribbon(0.86, 0.07, 4, '#94c5ee');
+    for (let i = 0; i < 16; i++) {
+      const d = STARS[i], k = (d.y + t * (0.015 + d.speed * 5)) % 1.1;
+      const b = oval(d.x * w + Math.sin(t + d.phase) * 10, h * (1.05 - k), 5 + d.r * 7);
+      c.fillStyle = 'rgba(255,255,255,.4)'; c.fill(b); stroke(c, b, 2.5, '#ffffff');
+    }
+    const { x, y, s } = stage(w, h);
+    at(c, x + 20 * s, y + 10 * s, 0, s * 0.95, () => {
+      const skin = '#3f9fe8', dark = '#2873c4', glow = '#9df2f7', coral = '#ff9a86';
+      const breath = Math.sin(t * 1.4);
+      // coral and a shell on the sea floor
+      at(c, 250, 236, Math.sin(t * 0.8) * 0.03, 1, () => { const p = 'M0 0V-90M0 -30Q-44 -40 -44 -84M0 -50Q40 -56 42 -110M42 -84Q66 -90 70 -116'; stroke(c, p, 32); stroke(c, p, 20, coral); });
+      shape(c, oval(20, 238, 290, 34), '#fbe9cf', { inside: [['M-300 250C-100 274 140 274 320 240V290H-300Z', '#e6cba6']] });
+      at(c, -236, 226, -0.2, 1, () => { shape(c, 'M0 14C-60 10 -72 -40 -44 -62C-30 -82 30 -82 44 -62C72 -40 60 10 0 14Z', '#b8a6ea'); stroke(c, 'M0 10V-70M-6 10L-40 -56M6 10L40 -56M-10 10L-60 -24M10 10L60 -24', 4); });
+      // curled tail
+      const curl = Math.sin(t * 1.1) * 0.08;
+      at(c, 130, 80, curl, 1, () => {
+        const tail = 'M-30 40C60 70 130 30 116 -50C106 -110 40 -100 50 -52C56 -30 80 -36 78 -52';
+        stroke(c, tail, 60); stroke(c, tail, 48, skin);
+        for (const [gx, gy, r] of [[20, 50, 0.1], [66, 36, -0.5], [98, 4, -1.1], [106, -40, -1.7], [84, -76, -2.6]]) at(c, gx, gy, r, 1, () => stroke(c, 'M-7 -10Q4 0 -7 10', 6, glow));
+      });
+      const leg = (lx, color) => {
+        const p = `M${lx - 32} 104C${lx - 30} 150 ${lx - 30} 180 ${lx - 46} 208C${lx - 56} 234 ${lx + 26} 236 ${lx + 28} 210C${lx + 26} 170 ${lx + 40} 140 ${lx + 38} 104`;
+        shape(c, `${p}C${lx + 20} 80 ${lx - 20} 80 ${lx - 32} 104Z`, color, { line: 0 });
+        stroke(c, p);
+      };
+      leg(-30, dark); leg(140, dark);
+      // body, neck and chest in one shape
+      c.save();
+      c.translate(0, breath * 2);
+      for (const [bx, by, r] of [[40, 10, -0.05], [92, 14, 0.2], [140, 34, 0.6]]) at(c, bx, by, r, 1, () => shape(c, 'M-20 16C-14 -14 0 -34 16 -38C22 -16 22 2 18 16Z', coral, { line: 5 }));
+      shape(c, 'M-150 -110C-170 -20 -170 60 -120 110C-70 150 90 146 150 130C196 110 190 40 140 24C80 4 10 26 -30 6C-66 -14 -70 -70 -62 -120Z', skin, {
+        inside: [['M-180 -90C-150 -40 -140 60 -90 90C-20 130 90 110 190 90V170H-190Z', dark], ['M-180 -110C-140 -60 -150 40 -104 92L-120 140H-190Z', glow]],
+      });
+      stroke(c, 'M-150 -50q22 8 30 2M-156 -10q24 8 34 2M-150 34q26 6 38 -2', 5, '#5cc3d8');
+      stroke(c, 'M-40 50C-60 20 -10 0 0 34C6 58 -30 64 -28 42', 7, glow);
+      stroke(c, 'M124 60q14 10 10 28M144 50q20 14 14 40', 7, glow);
+      c.restore();
+      leg(-86, skin); leg(100, skin);
+      stroke(c, 'M-100 150q14 8 28 0M-102 170q14 8 28 0M88 150q14 8 28 0M86 170q14 8 28 0', 6, glow);
+      // wing half open
+      at(c, 0, 20, -0.12 + Math.sin(t * 1.2) * 0.08, 1, () => {
+        const lift = breath * 6;
+        shape(c, `M-24 30C-40 -40 0 -130 70 ${-160 - lift}C120 -150 180 -160 214 ${-140 - lift}C186 -112 176 -88 178 -60C146 -62 124 -44 116 -16C88 -22 60 -6 50 26Z`, '#6fdcf2', { inside: [[`M-24 30C-40 -40 0 -130 70 ${-160 - lift}C120 -150 180 -160 214 -146L210 -124C150 -140 110 -130 76 -132C30 -100 0 -40 4 30Z`, dark]] });
+        stroke(c, `M74 -132C70 -80 60 -20 40 22M84 -132C110 -90 116 -50 116 -18M100 -132C140 -110 166 -90 178 -62`, 4, '#2f86c4');
+      });
+      at(c, -132, -128 + breath * 3, 0.04 + Math.sin(t * 0.8) * 0.06, 1.12, () => {
+        dragonHead(c, t, { skin, dark, horn: '#2b57a8', fin: '#ffa9b8', awake: true });
+        stroke(c, 'M34 -30q12 8 14 20M20 -40q8 4 12 8', 6, glow);
+      });
+    });
+  }
+
   // ---------- running a scene on a canvas ----------
+  // light: true means the page needs dark text on top.
   const list = [
     { id: 'box-drifter', name: 'Box Drifter', draw: boxDrifter },
     { id: 'moon-nap', name: 'Moon Nap', draw: moonNap },
     { id: 'pocket-planet', name: 'Pocket Planet', draw: pocketPlanet },
+    { id: 'dragon-flight', name: 'Dragon Flight', draw: dragonFlight },
+    { id: 'star-fishing', name: 'Star Fishing', draw: starFishing },
+    { id: 'teacup-saucer', name: 'Teacup Saucer', draw: teacupSaucer },
+    { id: 'jelly-drift', name: 'Jelly Drift', draw: jellyDrift },
+    { id: 'sky-whale', name: 'Sky Whale', draw: skyWhale },
+    { id: 'balloon-bear', name: 'Balloon Bear', draw: balloonBear },
+    { id: 'donut-float', name: 'Donut Float', draw: donutFloat },
+    { id: 'cozy-desk', name: 'Cozy Desk', draw: cozyDesk, light: true },
+    { id: 'sea-dragon', name: 'Sea Dragon', draw: seaDragon, light: true },
   ];
 
   function play(canvas, id) {
@@ -409,5 +893,7 @@ var LunaScenes = (() => {
     return { setScene, stop: () => cancelAnimationFrame(frame) };
   }
 
-  return { list, play };
+  const isLight = (id) => !!list.find((s) => s.id === id)?.light;
+
+  return { list, play, isLight };
 })();

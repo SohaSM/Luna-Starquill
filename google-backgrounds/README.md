@@ -1,18 +1,19 @@
 # Luna Starquill Backgrounds
 
-A Chrome extension that puts cute animated space backgrounds on the Google home page.
+Twelve cute animated backgrounds, usable in two ways.
 
-## Try it
+## The app (any phone, tablet or computer)
 
-- **Just look:** open `preview.html` in a browser.
-- **On Google:** open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and
-  choose this `google-backgrounds` folder. Then go to <https://www.google.com>.
-  Click the extension's icon to change the background or turn it off.
+A home page with a Google search box, a clock and a background picker. The website serves it at `/backgrounds/`.
+On an iPad or iPhone, open it in Safari, tap **Share**, then **Add to Home Screen**.
 
-It runs on the `www.google.com` home page only. It does not change search results or Chrome's own New Tab page.
+## The Chrome extension (computers only)
+
+Puts the background on the real `www.google.com` home page. Open `chrome://extensions`, turn on
+**Developer mode**, click **Load unpacked** and choose this folder. Click its icon to change the background.
 
 ## Files
 
-- `scenes.js`: the backgrounds. To add one, write a draw function and add it to `list`.
-- `content.js`, `content.css`: put the background behind Google's page.
-- `popup.html`, `popup.js`: the background picker.
+- `scenes.js`: all the backgrounds. To add one, write a draw function and add it to `list`.
+- `app.html`, `app.js`, `app.webmanifest`: the app.
+- `manifest.json`, `content.js`, `content.css`, `popup.html`, `popup.js`: the Chrome extension.

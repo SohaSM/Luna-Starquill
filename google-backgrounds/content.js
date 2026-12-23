@@ -5,6 +5,7 @@
 
   function show({ scene, on }) {
     root.classList.toggle('luna-bg', on);
+    root.classList.toggle('luna-light', on && LunaScenes.isLight(scene));
     if (!on) {
       player?.stop();
       canvas?.remove();

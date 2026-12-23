@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Luna Starquill Home</title>
+<meta name="claude:search" content="A home page with a search box, a clock and twelve cute animated cartoon backgrounds: space kitten in a box, sleeping dragon on a moon, bunny on a tiny planet, flying dragon, star-fishing cat, teacup alien, jellyfish, whale, balloon bear, donut axolotl, cozy desk with a black kitten, and a sea dragon. A picker switches between them.">
+<meta name="theme-color" content="#10143f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Luna Home">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icons/icon192.png">
+<link rel="apple-touch-icon" href="icons/icon180.png">
+<style>
+  :root { color-scheme: dark; --text: #fff; }
+  .light { --text: #2b2140; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100dvh; overflow: hidden; background: #030207; color: var(--text); font: 600 16px/1.4 system-ui, sans-serif; }
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; }
+  main { position: relative; display: flex; flex-direction: column; align-items: center; padding: calc(12dvh + env(safe-area-inset-top)) 16px 0; }
+  time { font-size: clamp(56px, 11vmin, 104px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  #day { margin: 6px 0 22px; font-size: 18px; }
+  form { display: flex; width: min(560px, 100%); padding: 6px; border-radius: 30px; background: #fff; box-shadow: 0 4px 0 rgba(23, 18, 43, .35); }
+  form:focus-within { outline: 3px solid #92f2dc; outline-offset: 2px; }
+  input { flex: 1; min-width: 0; min-height: 44px; padding: 0 16px; border: 0; outline: 0; background: none; color: #1a1642; font: inherit; font-size: 18px; }
+  input::placeholder { color: #5d5877; opacity: 1; }
+  button { min-height: 44px; border: 0; border-radius: 24px; background: #92f2dc; color: #1a1642; font: inherit; font-weight: 700; cursor: pointer; }
+  form button, #open, #close { padding: 0 20px; }
+  :is(button, a):focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+  #open { position: fixed; left: calc(16px + env(safe-area-inset-left)); bottom: calc(16px + env(safe-area-inset-bottom)); }
+  dialog { width: min(760px, calc(100% - 24px)); max-height: 86dvh; padding: 18px; border: 0; border-radius: 22px; background: #10143f; color: #eef0ff; --text: #fff; }
+  dialog::backdrop { background: rgba(3, 2, 7, .6); }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  h1 { margin: 0; font-size: 22px; }
+  #scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 44%), 1fr)); gap: 12px; }
+  #scenes button { padding: 0 0 10px; border: 3px solid transparent; border-radius: 16px; overflow: hidden; background: #1d2a78; color: inherit; }
+  #scenes button[aria-pressed="true"] { border-color: #92f2dc; }
+  #scenes canvas { display: block; width: 100%; aspect-ratio: 16 / 10; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+  <time id="clock"></time>
+  <p id="day"></p>
+  <form action="https://www.google.com/search" role="search">
+    <input type="search" name="q" id="q" placeholder="Search with Google" aria-label="Search with Google" autocomplete="off" required>
+    <button>Search</button>
+  </form>
+</main>
+<button id="open">Change background</button>
+<dialog id="picker" aria-labelledby="title">
+  <header><h1 id="title">Pick a background</h1><button id="close">Done</button></header>
+  <div id="scenes"></div>
+</dialog>
+<script src="scenes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
