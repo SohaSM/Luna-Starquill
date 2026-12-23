@@ -1,0 +1,12 @@
+/* Only applies while a background is on (html gets the class luna-bg). */
+#luna-background { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+html.luna-bg { background: #030207 !important; }
+html.luna-bg body { background: transparent !important; }
+
+/* Keep Google's own links readable on a dark sky. */
+html.luna-bg [role="navigation"] a:not([role="button"]),
+html.luna-bg [role="contentinfo"],
+html.luna-bg [role="contentinfo"] * { color: #fff !important; }
+html.luna-bg [role="contentinfo"],
+html.luna-bg [role="contentinfo"] > * { background: transparent !important; border-color: rgba(255, 255, 255, .2) !important; }
+html.luna-bg [role="contentinfo"] { background: rgba(8, 6, 20, .55) !important; }
