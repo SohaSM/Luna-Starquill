@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cute animated backgrounds</title>
-<meta name="claude:search" content="A gallery of thirteen cute cartoon wallpapers to save and use as a Google or device background: a black kitten on a cozy desk, a sea dragon, a frog in the rain, a space kitten, a sleeping dragon and more. Visitors switch between computer and phone sizes, then save a picture. Bright pastel page with large pictures.">
+<meta name="claude:search" content="A gallery of thirteen cute cartoon wallpapers to save and use as a Google or device background: a black kitten on a cozy desk, a sea dragon, a frog in the rain, a space kitten, a sleeping dragon and more. Visitors switch between moving, still and phone pictures, then save one. Bright pastel page with large pictures.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
   :root { color-scheme: light; --ink: #4a2338; }
@@ -21,6 +21,8 @@
   main { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 28px 22px; padding-bottom: 56px; }
   figure { margin: 0; }
   figure:first-child { grid-column: 1 / -1; }
+  figure a { display: block; border-radius: 22px; }
+  #note { grid-column: 1 / -1; margin: 0; }
   img { display: block; width: 100%; aspect-ratio: 16 / 9; border: 4px solid var(--ink); border-radius: 22px; background: #fff0f5; }
   figcaption { margin-top: 8px; font-size: 21px; font-weight: 700; }
   .tall main { grid-template-columns: repeat(auto-fill, minmax(min(44%, 220px), 1fr)); }
@@ -37,10 +39,11 @@
 <header>
   <div>
     <h1>Cute backgrounds</h1>
-    <p>Pick one you love, save the picture, and make it your background.</p>
+    <p>Pick one you love, save the picture, and make it your background. Click a picture to open it in a new tab.</p>
   </div>
   <div id="sizes" role="group" aria-label="Picture size">
-    <button id="wide" aria-pressed="true">Computer</button>
+    <button id="moving" aria-pressed="true">Moving</button>
+    <button id="wide" aria-pressed="false">Still</button>
     <button id="tall" aria-pressed="false">Phone</button>
   </div>
 </header>
@@ -51,6 +54,7 @@
     <ol>
       <li>On a computer, right-click it and choose <b>Save image as</b>.</li>
       <li>On a phone or tablet, press and hold it, then choose the save option.</li>
+      <li><b>Moving</b> pictures are GIFs, and move in Chrome on a computer. For a phone wallpaper, use <b>Phone</b>.</li>
     </ol>
   </article>
   <article>
@@ -62,42 +66,7 @@
     </ol>
   </article>
 </div></section>
-<script>
-{
-  // To add a picture: put name-wide.jpg and name-tall.jpg in images, then add a line here.
-  const pictures = [
-    ['cozy-desk', 'Cozy Desk', 'A black kitten on a notebook beside a cat mug and iced coffee'],
-    ['frog-pond', 'Frog Pond', 'A frog on a lily pad under a toadstool in the rain'],
-    ['sea-dragon', 'Sea Dragon', 'A small blue dragon on soft blue waves'],
-    ['box-drifter', 'Box Drifter', 'A pink space kitten drifting in a box'],
-    ['moon-nap', 'Moon Nap', 'A baby dragon asleep on a crescent moon'],
-    ['pocket-planet', 'Pocket Planet', 'A bunny on a tiny planet'],
-    ['dragon-flight', 'Dragon Flight', 'A purple dragon flying past the moon'],
-    ['star-fishing', 'Star Fishing', 'An orange cat on a cloud fishing for stars'],
-    ['teacup-saucer', 'Teacup Saucer', 'A little alien in a flying teacup'],
-    ['jelly-drift', 'Jelly Drift', 'Glowing jellyfish among the stars'],
-    ['sky-whale', 'Sky Whale', 'A whale with a house and trees on its back'],
-    ['balloon-bear', 'Balloon Bear', 'A bear waving from a hot air balloon'],
-    ['donut-float', 'Donut Float', 'An axolotl floating in a donut'],
-  ];
-  const main = document.querySelector('main');
-  for (const [id, name, alt] of pictures) {
-    const figure = document.createElement('figure');
-    const img = Object.assign(new Image(), { loading: 'lazy', alt });
-    img.dataset.id = id;
-    const caption = document.createElement('figcaption');
-    caption.textContent = name;
-    figure.append(img, caption);
-    main.append(figure);
-  }
-  const show = (size) => {
-    document.body.classList.toggle('tall', size === 'tall');
-    for (const b of document.querySelectorAll('#sizes button')) b.setAttribute('aria-pressed', b.id === size);
-    for (const img of main.querySelectorAll('img')) img.src = `images/${img.dataset.id}-${size}.jpg`;
-  };
-  for (const b of document.querySelectorAll('#sizes button')) b.onclick = () => show(b.id);
-  show(matchMedia('(max-width: 600px)').matches ? 'tall' : 'wide');
-}
-</script>
+<script src="config.js"></script>
+<script src="gallery.js"></script>
 </body>
 </html>

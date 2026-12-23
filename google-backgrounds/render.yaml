@@ -1,0 +1,13 @@
+# Render Blueprint: puts the gallery folder online as a free static website.
+services:
+  - type: web
+    name: cute-backgrounds
+    runtime: static
+    staticPublishPath: ./gallery
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /images/*
+        name: Cache-Control
+        value: public, max-age=86400
