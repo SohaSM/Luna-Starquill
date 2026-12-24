@@ -15,7 +15,7 @@ const backgrounds = [
   { id: 'donut-float', name: 'Donut Float', about: 'An axolotl floating in a donut' },
 ];
 
-// Each background has twelve full-size files (images) and twelve small ones for the gallery (previews).
+// Each background has seven full-size files (images) and seven small ones for the gallery (previews).
 const version = (id) => `${id}-${device}${use === 'google' ? '-google' : ''}-${kind}`;
 const fullFile = (id) => `images/${version(id)}.${kind === 'moving' ? 'gif' : 'jpg'}`;
 const previewFile = (id) => `previews/${version(id)}.${kind === 'moving' ? 'webp' : 'jpg'}`;
@@ -29,7 +29,7 @@ const chrome = ['Open a new tab in <b>Chrome</b>.', 'Click <b>Customize Chrome</
 
 const answer = (text) => `<b>Will it move?</b> ${text}`;
 const isStill = answer('No, this is a still picture.');
-const appleGoogle = answer('Only here on this website. Chrome on an iPhone or iPad turns every background into a still picture. It moves behind Google on a computer.');
+const onlyOnComputers = answer('No, this is a still picture. Moving ones only work behind Google on a computer.');
 
 const setup = {
   computer: {
@@ -38,29 +38,16 @@ const setup = {
       still: { motion: isStill, steps: [['Behind Google', chrome]] },
     },
     wallpaper: {
-      moving: { motion: answer('Not by itself. A moving desktop usually needs a separate app. For an easy wallpaper, choose <b>Still</b>.'), steps: [] },
       still: { motion: isStill, steps: [['On your desktop', ['Find the picture in your <b>Downloads</b> folder.', 'Right-click it and choose the option to set it as your desktop background or picture.']]] },
     },
   },
   phone: {
-    google: {
-      moving: { motion: appleGoogle, steps: [['Behind Google on an iPhone', chromeApple]] },
-      still: { motion: isStill, steps: [['Behind Google on an iPhone', chromeApple]] },
-    },
-    wallpaper: {
-      moving: { motion: answer('Not by itself. An iPhone needs an app that turns the GIF into a Live Photo first, and it only moves on the Lock Screen. Android often needs a live wallpaper app. For an easy wallpaper, choose <b>Still</b>.'), steps: [] },
-      still: { motion: isStill, steps: [['iPhone', apple], ['Android', android]] },
-    },
+    google: { still: { motion: onlyOnComputers, steps: [['Behind Google on an iPhone', chromeApple]] } },
+    wallpaper: { still: { motion: isStill, steps: [['iPhone', apple], ['Android', android]] } },
   },
   tablet: {
-    google: {
-      moving: { motion: appleGoogle, steps: [['Behind Google on an iPad', chromeApple]] },
-      still: { motion: isStill, steps: [['Behind Google on an iPad', chromeApple]] },
-    },
-    wallpaper: {
-      moving: { motion: answer('Not by itself. On an iPad it stays still. An Android tablet often needs a live wallpaper app. For an easy wallpaper, choose <b>Still</b>.'), steps: [] },
-      still: { motion: isStill + ' It is square, so you can turn your tablet either way.', steps: [['iPad', apple], ['Android tablet', android]] },
-    },
+    google: { still: { motion: onlyOnComputers, steps: [['Behind Google on an iPad', chromeApple]] } },
+    wallpaper: { still: { motion: isStill + ' It is square, so you can turn your tablet either way.', steps: [['iPad', apple], ['Android tablet', android]] } },
   },
 };
 
@@ -70,12 +57,17 @@ const isIPad = /iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAge
 const isApple = isIPad || /iPhone|iPod/.test(navigator.userAgent);
 const touch = matchMedia('(pointer: coarse)').matches;
 
-// Start on the visitor's own device. Phones and tablets start on Still, because their backgrounds don't move.
+// Start on the visitor's own device.
 let device = isIPad ? 'tablet' : !touch ? 'computer' : Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet';
 let use = 'google';
-let kind = device !== 'computer' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'moving';
+let wantsMoving = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let kind;
 
 function show() {
+  // Only computers can play a moving picture behind Google, so nobody else sees that choice.
+  const canMove = !!setup[device][use].moving;
+  kind = canMove && wantsMoving ? 'moving' : 'still';
+  $('kinds').hidden = !canMove;
   document.body.className = device;
   for (const b of document.querySelectorAll('[data-device]')) b.setAttribute('aria-pressed', b.dataset.device === device);
   for (const b of document.querySelectorAll('[data-use]')) b.setAttribute('aria-pressed', b.dataset.use === use);
@@ -89,7 +81,7 @@ function show() {
 }
 for (const b of document.querySelectorAll('[data-device]')) b.onclick = () => { device = b.dataset.device; show(); };
 for (const b of document.querySelectorAll('[data-use]')) b.onclick = () => { use = b.dataset.use; show(); };
-for (const b of document.querySelectorAll('[data-kind]')) b.onclick = () => { kind = b.dataset.kind; show(); };
+for (const b of document.querySelectorAll('[data-kind]')) b.onclick = () => { wantsMoving = b.dataset.kind === 'moving'; show(); };
 
 // ---------- full-screen view ----------
 let file, link, loading;

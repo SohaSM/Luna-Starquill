@@ -54,7 +54,7 @@ h3 { margin: 16px 0 4px; font-size: 19px; }
 #actions { display: flex; gap: 8px; }
 #actions button { flex: 1; min-height: 52px; font-size: 19px; }
 #preview { width: 100%; margin-top: 8px; }
-#boxes[hidden] { display: none; }
+#boxes[hidden], .choices [hidden] { display: none; }
 #status { min-height: 1.45em; margin: 8px 0; font-weight: 700; }
 #motion { margin: 0; }
 ol { margin: 0; padding-left: 24px; }
