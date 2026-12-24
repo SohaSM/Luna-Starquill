@@ -105,12 +105,12 @@ var LunaScenes = (() => {
   // Square pictures (tablets) keep everything near the middle, because the edges get cropped.
   const isSquare = (w, h) => w / h > 0.8 && w / h < 1.25;
   // For Google, characters are bigger and stay clear of the boxes: below them on a phone,
-  // and with their faces peeking out on the left on a tablet or computer.
+  // and in the middle on a tablet or computer, with their faces peeking over the search bar.
   let spot = null;
   function stage(w, h) {
     if (spot && w < h * 0.8) return { x: w * 0.5, y: h * 0.77, s: w / 760 };
     if (spot && isSquare(w, h)) return { x: w * spot.x, y: h * spot.y, s: (w / 1250) * spot.zoom };
-    if (spot) return { x: w * (0.16 + (spot.x - 0.17) * 0.85), y: h * 0.53 + w * (spot.y - 0.45) * 0.85, s: (w / 1250) * spot.zoom * 0.85 };
+    if (spot) return { x: w * (0.5 + (spot.x - 0.5) * 0.85), y: w * (0.14 + (spot.y - 0.24) * 0.85), s: (w / 1250) * spot.zoom * 0.85 };
     if (isSquare(w, h)) return { x: w * 0.5, y: h * 0.61, s: w / 1250 };
     const narrow = w < 760;
     return narrow
@@ -938,19 +938,19 @@ var LunaScenes = (() => {
   // ---------- running a scene on a canvas ----------
   // light: true means the page needs dark text on top.
   const list = [
-    { id: 'box-drifter', name: 'Box Drifter', draw: boxDrifter, google: { x: 0.24, y: 0.57, zoom: 1.15 } },
-    { id: 'moon-nap', name: 'Moon Nap', draw: moonNap, google: { x: 0.34, y: 0.47, zoom: 1.7 } },
-    { id: 'pocket-planet', name: 'Pocket Planet', draw: pocketPlanet, google: { x: 0.20, y: 0.66, zoom: 1.5 } },
-    { id: 'dragon-flight', name: 'Dragon Flight', draw: dragonFlight, google: { x: 0.42, y: 0.60, zoom: 1.9 } },
-    { id: 'star-fishing', name: 'Star Fishing', draw: starFishing, google: { x: 0.17, y: 0.5, zoom: 0.8 } },
-    { id: 'teacup-saucer', name: 'Teacup Saucer', draw: teacupSaucer, google: { x: 0.17, y: 0.61, zoom: 1.5 } },
-    { id: 'jelly-drift', name: 'Jelly Drift', draw: jellyDrift, google: { x: 0.17, y: 0.52, zoom: 1.15 } },
-    { id: 'sky-whale', name: 'Sky Whale', draw: skyWhale, google: { x: 0.45, y: 0.44, zoom: 1.9 } },
-    { id: 'balloon-bear', name: 'Balloon Bear', draw: balloonBear, google: { x: 0.18, y: 0.49, zoom: 1.35 } },
-    { id: 'donut-float', name: 'Donut Float', draw: donutFloat, google: { x: 0.17, y: 0.54, zoom: 1.15 } },
-    { id: 'cozy-desk', name: 'Cozy Desk', draw: cozyDesk, light: true, google: { x: 0.27, y: 0.41, zoom: 1.7 } },
-    { id: 'sea-dragon', name: 'Sea Dragon', draw: seaDragon, light: true, google: { x: 0.36, y: 0.61, zoom: 1.9 } },
-    { id: 'frog-pond', name: 'Frog Pond', draw: frogPond, light: true, google: { x: 0.20, y: 0.49, zoom: 1.25 } },
+    { id: 'box-drifter', name: 'Box Drifter', draw: boxDrifter, google: { x: 0.50, y: 0.45, zoom: 1.5 } },
+    { id: 'moon-nap', name: 'Moon Nap', draw: moonNap, google: { x: 0.50, y: 0.25, zoom: 1.9 } },
+    { id: 'pocket-planet', name: 'Pocket Planet', draw: pocketPlanet, google: { x: 0.50, y: 0.64, zoom: 1.9 } },
+    { id: 'dragon-flight', name: 'Dragon Flight', draw: dragonFlight, google: { x: 0.50, y: 0.40, zoom: 1.9 } },
+    { id: 'star-fishing', name: 'Star Fishing', draw: starFishing, google: { x: 0.45, y: 0.39, zoom: 1.6 } },
+    { id: 'teacup-saucer', name: 'Teacup Saucer', draw: teacupSaucer, google: { x: 0.50, y: 0.48, zoom: 1.8 } },
+    { id: 'jelly-drift', name: 'Jelly Drift', draw: jellyDrift, google: { x: 0.50, y: 0.38, zoom: 1.6 } },
+    { id: 'sky-whale', name: 'Sky Whale', draw: skyWhale, google: { x: 0.50, y: 0.40, zoom: 1.75 } },
+    { id: 'balloon-bear', name: 'Balloon Bear', draw: balloonBear, google: { x: 0.50, y: 0.12, zoom: 1.9 } },
+    { id: 'donut-float', name: 'Donut Float', draw: donutFloat, google: { x: 0.50, y: 0.38, zoom: 1.6 } },
+    { id: 'cozy-desk', name: 'Cozy Desk', draw: cozyDesk, light: true, google: { x: 0.50, y: 0.10, zoom: 1.9 } },
+    { id: 'sea-dragon', name: 'Sea Dragon', draw: seaDragon, light: true, google: { x: 0.50, y: 0.43, zoom: 1.9 } },
+    { id: 'frog-pond', name: 'Frog Pond', draw: frogPond, light: true, google: { x: 0.50, y: 0.31, zoom: 1.6 } },
   ];
 
   function draw(id, c, w, h, t) {
