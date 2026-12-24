@@ -102,7 +102,10 @@ var LunaScenes = (() => {
   }
 
   // Where the main character goes: lower right, clear of Google's search box.
+  // Square pictures (tablets) keep everything near the middle, because the edges get cropped.
+  const isSquare = (w, h) => w / h > 0.8 && w / h < 1.25;
   function stage(w, h) {
+    if (isSquare(w, h)) return { x: w * 0.5, y: h * 0.61, s: w / 1250 };
     const narrow = w < 760;
     return narrow
       ? { x: w * 0.5, y: h * 0.76, s: Math.min(w / 900, h / 1150) }
@@ -110,7 +113,7 @@ var LunaScenes = (() => {
   }
 
   // Where the small far-away planet goes: upper left, or under the search box on a phone.
-  const far = (w, h) => (w < 760 ? { x: w * 0.24, y: h * 0.45 } : { x: w * 0.16, y: h * 0.3 });
+  const far = (w, h) => (isSquare(w, h) ? { x: w * 0.27, y: h * 0.25 } : w < 760 ? { x: w * 0.24, y: h * 0.45 } : { x: w * 0.16, y: h * 0.3 });
 
   // ---------- 1. Box Drifter ----------
   function smallPlanet(c, t) {
@@ -524,11 +527,9 @@ var LunaScenes = (() => {
   function jelly(c, x, y, s, t, color, dark) {
     const pulse = Math.sin(t * 1.8);
     at(c, x + Math.sin(t * 0.4) * 16 * s, y - pulse * 14 * s, Math.sin(t * 0.5) * 0.12, s, () => {
-      const glow = c.createRadialGradient(0, -20, 60, 0, -20, 290);
-      glow.addColorStop(0, color + '66');
-      glow.addColorStop(1, color + '00');
-      c.fillStyle = glow;
-      c.fill(oval(0, -20, 290));
+      // soft rings of light (flat colours keep the GIF small)
+      c.fillStyle = color + '16';
+      for (const r of [270, 235, 200]) c.fill(oval(0, -20, r));
       for (let i = 0; i < 6; i++) {
         const tx = -100 + i * 40, long = i % 2 ? 230 : 170;
         const p = new Path2D();

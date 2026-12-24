@@ -1,61 +1,127 @@
-// The pictures that come with the site. Used when Supabase is not set up or can't be reached.
-const starters = [
-  ['cozy-desk', 'Cozy Desk', 'A black kitten on a notebook beside a cat mug and iced coffee'],
-  ['frog-pond', 'Frog Pond', 'A frog on a lily pad under a toadstool in the rain'],
-  ['sea-dragon', 'Sea Dragon', 'A small blue dragon on soft blue waves'],
-  ['box-drifter', 'Box Drifter', 'A pink space kitten drifting in a box'],
-  ['moon-nap', 'Moon Nap', 'A baby dragon asleep on a crescent moon'],
-  ['pocket-planet', 'Pocket Planet', 'A bunny on a tiny planet'],
-  ['dragon-flight', 'Dragon Flight', 'A purple dragon flying past the moon'],
-  ['star-fishing', 'Star Fishing', 'An orange cat on a cloud fishing for stars'],
-  ['teacup-saucer', 'Teacup Saucer', 'A little alien in a flying teacup'],
-  ['jelly-drift', 'Jelly Drift', 'Glowing jellyfish among the stars'],
-  ['sky-whale', 'Sky Whale', 'A whale with a house and trees on its back'],
-  ['balloon-bear', 'Balloon Bear', 'A bear waving from a hot air balloon'],
-  ['donut-float', 'Donut Float', 'An axolotl floating in a donut'],
-].map(([id, name, description]) => ({
-  name, description, moving: `images/${id}-moving.gif`, wide: `images/${id}-wide.jpg`, tall: `images/${id}-tall.jpg`,
-}));
+// To add a background: draw it in scenes.js, run make-images.js and make-gifs.js, then add a line here.
+const backgrounds = [
+  { id: 'cozy-desk', name: 'Cozy Desk', about: 'A black kitten on a notebook beside a cat mug and iced coffee' },
+  { id: 'frog-pond', name: 'Frog Pond', about: 'A frog on a lily pad under a toadstool in the rain' },
+  { id: 'sea-dragon', name: 'Sea Dragon', about: 'A small blue dragon on soft blue waves' },
+  { id: 'box-drifter', name: 'Box Drifter', about: 'A pink space kitten drifting in a box' },
+  { id: 'moon-nap', name: 'Moon Nap', about: 'A baby dragon asleep on a crescent moon' },
+  { id: 'pocket-planet', name: 'Pocket Planet', about: 'A bunny on a tiny planet' },
+  { id: 'dragon-flight', name: 'Dragon Flight', about: 'A purple dragon flying past the moon' },
+  { id: 'star-fishing', name: 'Star Fishing', about: 'An orange cat on a cloud fishing for stars' },
+  { id: 'teacup-saucer', name: 'Teacup Saucer', about: 'A little alien in a flying teacup' },
+  { id: 'jelly-drift', name: 'Jelly Drift', about: 'Glowing jellyfish among the stars' },
+  { id: 'sky-whale', name: 'Sky Whale', about: 'A whale with a house and trees on its back' },
+  { id: 'balloon-bear', name: 'Balloon Bear', about: 'A bear waving from a hot air balloon' },
+  { id: 'donut-float', name: 'Donut Float', about: 'An axolotl floating in a donut' },
+];
 
-async function loadPictures() {
-  if (!SUPABASE_URL || !SUPABASE_KEY) return starters;
+// Each background has six full-size files (images) and six small ones for the gallery (previews).
+const fullFile = (id) => `images/${id}-${device}-${kind}.${kind === 'moving' ? 'gif' : 'jpg'}`;
+const previewFile = (id) => `previews/${id}-${device}-${kind}.${kind === 'moving' ? 'webp' : 'jpg'}`;
+
+// ---------- setup steps ----------
+const apple = ['Open the <b>Photos</b> app and tap your picture.', 'Tap the <b>Share</b> button.', 'Tap <b>Use as Wallpaper</b>, move it into place, then finish.'];
+const android = ['Open your <b>Photos</b> or <b>Gallery</b> app and tap your picture.', 'Open the menu (often three dots).', 'Tap <b>Set as wallpaper</b> or <b>Use as</b>. The words can differ on your device.'];
+const chrome = ['Open a new tab in <b>Chrome</b>.', 'Click <b>Customize Chrome</b> in the bottom corner.', 'Click <b>Change theme</b>, then <b>Upload an image</b>, and choose your picture.'];
+
+const setup = {
+  computer: {
+    moving: { motion: '<b>Will it move?</b> Yes, behind Google in a new Chrome tab. It stays still as a normal desktop background.', steps: [['Behind Google', chrome]] },
+    still: { motion: '<b>Will it move?</b> No, this is a still picture.', steps: [
+      ['Behind Google', chrome],
+      ['On your desktop', ['Find the picture in your <b>Downloads</b> folder.', 'Right-click it and choose the option to set it as your desktop background or picture.']],
+    ] },
+  },
+  phone: {
+    moving: { motion: '<b>Will it move?</b> Not by itself. An iPhone needs an app that turns the GIF into a Live Photo first, and it only moves on the Lock Screen. Android often needs a live wallpaper app. For an easy wallpaper, choose <b>Still</b>.', steps: [] },
+    still: { motion: '<b>Will it move?</b> No, this is a still picture.', steps: [['iPhone', apple], ['Android', android]] },
+  },
+  tablet: {
+    moving: { motion: '<b>Will it move?</b> Not by itself. On an iPad it stays still. An Android tablet often needs a live wallpaper app. For an easy wallpaper, choose <b>Still</b>.', steps: [] },
+    still: { motion: '<b>Will it move?</b> No, this is a still picture. It is square, so you can turn your tablet either way.', steps: [['iPad', apple], ['Android tablet', android]] },
+  },
+};
+
+// ---------- gallery ----------
+const $ = (id) => document.getElementById(id);
+const isIPad = /iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const isApple = isIPad || /iPhone|iPod/.test(navigator.userAgent);
+const touch = matchMedia('(pointer: coarse)').matches;
+
+// Start on the visitor's own device. Still is easiest for phones and tablets, because their wallpapers don't move.
+let device = isIPad ? 'tablet' : !touch ? 'computer' : Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet';
+let kind = device !== 'computer' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'moving';
+
+function show() {
+  document.body.className = device;
+  for (const b of document.querySelectorAll('[data-device]')) b.setAttribute('aria-pressed', b.dataset.device === device);
+  for (const b of document.querySelectorAll('[data-kind]')) b.setAttribute('aria-pressed', b.dataset.kind === kind);
+  $('gallery').replaceChildren(...backgrounds.map((background) => {
+    const button = document.createElement('button');
+    button.append(Object.assign(new Image(), { loading: 'lazy', alt: background.about, src: previewFile(background.id) }), background.name);
+    button.onclick = () => open(background);
+    return button;
+  }));
+}
+for (const b of document.querySelectorAll('[data-device]')) b.onclick = () => { device = b.dataset.device; show(); };
+for (const b of document.querySelectorAll('[data-kind]')) b.onclick = () => { kind = b.dataset.kind; show(); };
+
+// ---------- full-screen view ----------
+let file, link, loading;
+
+async function open({ id, name, about }) {
+  const url = fullFile(id);
+  const { motion, steps } = setup[device][kind];
+  $('name').textContent = name;
+  $('motion').innerHTML = motion;
+  $('steps').innerHTML = steps.map(([title, list]) => `<h3>${title}</h3><ol>${list.map((s) => `<li>${s}</li>`).join('')}</ol>`).join('');
+  $('full').alt = about;
+  $('full').src = previewFile(id); // the small one shows while the big one loads
+  $('save').disabled = true;
+  $('status').textContent = 'Getting the big picture…';
+  $('viewer').showModal();
+  $('panel').scrollTop = 0;
+
+  // Download the full-size file once, then use it for both looking and saving.
+  loading = new AbortController();
+  const { signal } = loading;
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/backgrounds?select=name,description,moving,wide,tall&order=position,id`, {
-      headers: { apikey: SUPABASE_KEY },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) throw new Error('Supabase answered ' + res.status);
-    const rows = await res.json();
-    if (!rows.length) return starters;
-    const file = (name) => name && `${SUPABASE_URL}/storage/v1/object/public/backgrounds/${encodeURIComponent(name)}`;
-    return rows.map((r) => ({ ...r, moving: file(r.moving), wide: file(r.wide), tall: file(r.tall) }));
+    const res = await fetch(url, { signal });
+    if (!res.ok) throw new Error('Status ' + res.status);
+    const blob = await res.blob();
+    if (signal.aborted) return;
+    file = new File([blob], url.split('/').pop(), { type: kind === 'moving' ? 'image/gif' : 'image/jpeg' });
+    link = URL.createObjectURL(file);
+    $('full').src = link;
+    $('save').disabled = false;
+    $('status').textContent = '';
   } catch (e) {
-    console.warn('Showing the built-in pictures.', e);
-    return starters;
+    if (!signal.aborted) $('status').textContent = 'That picture did not load. Close it and try again.';
   }
 }
 
-const main = document.querySelector('main');
-const sizeButtons = [...document.querySelectorAll('#sizes button')];
+$('save').onclick = async () => {
+  // On iPhone and iPad, the share sheet is the way to put a picture in Photos.
+  if (isApple && navigator.canShare?.({ files: [file] })) {
+    $('status').textContent = 'Choose “Save Image”.';
+    try {
+      await navigator.share({ files: [file] });
+      $('status').textContent = '';
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') { $('status').textContent = ''; return; }
+    }
+  }
+  Object.assign(document.createElement('a'), { href: link, download: file.name }).click();
+  $('status').textContent = 'Saved! Look in your downloads.';
+};
 
-function show(pictures, size) {
-  document.body.classList.toggle('tall', size === 'tall');
-  for (const b of sizeButtons) b.setAttribute('aria-pressed', b.id === size);
-  const figures = pictures.filter((p) => p[size]).map((p) => {
-    const figure = document.createElement('figure');
-    const link = Object.assign(document.createElement('a'), { href: p[size], target: '_blank', rel: 'noopener' });
-    link.append(Object.assign(new Image(), { loading: 'lazy', alt: `${p.description || p.name} (opens in a new tab)`, src: p[size] }));
-    const caption = document.createElement('figcaption');
-    caption.textContent = p.name;
-    figure.append(link, caption);
-    return figure;
-  });
-  main.replaceChildren(...figures);
-  if (!figures.length) main.innerHTML = '<p id="note">No pictures in this size yet.</p>';
-}
+$('close').onclick = () => $('viewer').close();
+$('viewer').onclose = () => {
+  loading.abort();
+  $('full').removeAttribute('src');
+  if (link) URL.revokeObjectURL(link);
+  file = link = undefined;
+};
 
-loadPictures().then((pictures) => {
-  for (const b of sizeButtons) b.onclick = () => show(pictures, b.id);
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  show(pictures, matchMedia('(max-width: 600px)').matches ? 'tall' : calm ? 'wide' : 'moving');
-});
+show();

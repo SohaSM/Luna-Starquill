@@ -1,24 +1,23 @@
 # Cute Backgrounds
 
-A gallery of cute backgrounds that people can save. The website runs on Render, and Supabase stores the pictures.
-
-## Add a picture
-
-1. In Supabase, open **Storage**, then the **backgrounds** bucket, and upload the file.
-2. Open **Table Editor**, then **backgrounds**, and insert a row with its name and file name.
-
-It shows up on the website the next time the page loads.
-
-## Set up
-
-1. **Supabase:** run `supabase/setup.sql` in the SQL Editor, then upload everything in `gallery/images` to the **backgrounds** bucket.
-2. Put the project URL and the publishable key in `gallery/config.js`.
-3. **Render:** choose **New**, then **Blueprint**, and pick this repository.
-
-Until step 2 is done, the website shows the pictures in `gallery/images`.
+A free gallery of cute backgrounds: pick your device, choose a background, save it.
+Live at <https://cute-backgrounds.onrender.com>. It is separate from the Luna Starquill website.
 
 ## Files
 
-- `gallery/`: the website.
-- `scenes.js`: the drawings. `make-images.js` and `make-gifs.js` turn them into pictures.
+- `gallery/`: the website. Render publishes this folder (`render.yaml`).
+  - `images/`: full-size files, loaded only when someone opens a background.
+  - `previews/`: small files for the gallery, to save data.
+- `scenes.js`: the drawings.
+- `make-images.js`, `make-gifs.js`: turn the drawings into the files above.
 - `manifest.json`, `content.*`, `popup.*`: a Chrome extension that shows the moving versions on `www.google.com`.
+
+## Add a background
+
+1. Write a draw function in `scenes.js` and add it to `list`.
+2. Run `node make-images.js`, then `node make-gifs.js` with `computer`, `phone` and `tablet`.
+3. Add a line to `backgrounds` in `gallery/gallery.js`.
+
+## Built so far
+
+Steps 2 to 5 of the PRD build plan. Testing on real devices comes next, then Step 6: moving the pictures to Supabase.

@@ -1,12 +1,17 @@
-// Draws every scene as a moving GIF for the gallery. Run: node make-gifs.js (needs Playwright and ffmpeg)
+// Draws every scene as a moving GIF, plus a small moving preview, for one device.
+// Run: node make-gifs.js computer (or phone, or tablet). Needs Playwright and ffmpeg.
 // A GIF has to end exactly where it starts, so the scene speeds are rounded to fit the loop.
 const { chromium } = require('playwright');
-const { spawn } = require('node:child_process');
+const { spawn, execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const SECONDS = 8, FPS = 12.5, WIDTH = 1280, HEIGHT = 720, SHARPNESS = 1.5;
-const only = process.argv.slice(2); // optional scene ids
+const SECONDS = 8, FPS = 12.5;
+// width, height, sharpness, preview width
+const shapes = { computer: [1280, 720, 1.5, 440], phone: [432, 936, 2.5, 260], tablet: [740, 740, 2.8, 340] };
+const [device, ...only] = process.argv.slice(2); // then optional scene ids
+if (!shapes[device]) throw new Error('Say which device: computer, phone or tablet');
+const [WIDTH, HEIGHT, SHARPNESS, PREVIEW] = shapes[device];
 
 function loopScenes(code) {
   const swap = (from, to) => {
@@ -38,7 +43,7 @@ function loopScenes(code) {
   const browser = await chromium.launch();
   const open = async () => {
     const page = await browser.newPage();
-    await page.setContent(`<canvas width="${WIDTH * SHARPNESS}" height="${HEIGHT * SHARPNESS}"></canvas>`);
+    await page.setContent(`<canvas width="${Math.round(WIDTH * SHARPNESS)}" height="${Math.round(HEIGHT * SHARPNESS)}"></canvas>`);
     await page.addScriptTag({ content: code });
     await page.evaluate(([w, h, k]) => {
       const canvas = document.querySelector('canvas'), c = canvas.getContext('2d');
@@ -63,14 +68,16 @@ function loopScenes(code) {
         for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 24) n++;
         return n;
       }, { id, end: SECONDS });
-      const out = path.join(__dirname, `gallery/images/${id}-moving.gif`);
+      const out = path.join(__dirname, `gallery/images/${id}-${device}-moving.gif`);
       const ffmpeg = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'png', '-framerate', FPS, '-i', '-', '-filter_complex',
         'split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle', '-loop', '0', out], { stdio: ['pipe', 'inherit', 'inherit'] });
       const done = new Promise((ok, fail) => ffmpeg.on('close', (n) => (n ? fail(new Error('ffmpeg failed on ' + id)) : ok())));
       for (let i = 0; i < SECONDS * FPS; i++) ffmpeg.stdin.write(Buffer.from(await page.evaluate(([id, t]) => frame(id, t), [id, i / FPS]), 'base64'));
       ffmpeg.stdin.end();
       await done;
-      console.log(id, (fs.statSync(out).size / 1e6).toFixed(1) + ' MB', drift ? `LOOP JUMPS (${drift})` : 'loops cleanly');
+      const preview = path.join(__dirname, `gallery/previews/${id}-${device}-moving.webp`);
+      execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', out, '-vf', `scale=${PREVIEW}:-2:flags=lanczos`, '-c:v', 'libwebp_anim', '-quality', '45', '-compression_level', '5', '-loop', '0', preview]);
+      console.log(device, id, (fs.statSync(out).size / 1e6).toFixed(1) + ' MB', Math.round(fs.statSync(preview).size / 1e3) + ' KB preview', drift ? `LOOP JUMPS (${drift})` : 'loops cleanly');
     }
   };
   await Promise.all([work(first), work(await open()), work(await open())]);

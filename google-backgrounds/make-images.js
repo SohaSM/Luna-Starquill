@@ -1,24 +1,29 @@
-// Draws every scene in scenes.js as a picture for the gallery. Run: node make-images.js (needs Playwright)
+// Draws every scene in scenes.js as still pictures, plus small previews. Run: node make-images.js (needs Playwright)
 const { chromium } = require('playwright');
+const fs = require('node:fs');
 const path = require('node:path');
-const sizes = { wide: [1280, 720, 2], tall: [430, 932, 3] }; // width, height, sharpness
+// width, height, sharpness, preview sharpness
+const sizes = { computer: [1280, 720, 2, 0.5], phone: [430, 932, 3, 0.8], tablet: [740, 740, 2.8, 0.65] };
 
 (async () => {
   const browser = await chromium.launch();
-  await Promise.all(Object.entries(sizes).map(async ([shape, [width, height, deviceScaleFactor]]) => {
-    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor });
-    await page.setContent('<body style="margin:0"><canvas style="display:block;width:100vw;height:100vh"></canvas>');
+  await Promise.all(Object.entries(sizes).map(async ([device, [width, height, full, small]]) => {
+    const page = await browser.newPage();
+    await page.setContent('<canvas></canvas>');
     await page.addScriptTag({ path: path.join(__dirname, 'scenes.js') });
     for (const id of await page.evaluate(() => LunaScenes.list.map((s) => s.id))) {
-      await page.evaluate(({ id, k }) => {
-        const canvas = document.querySelector('canvas');
-        canvas.width = innerWidth * k;
-        canvas.height = innerHeight * k;
-        const c = canvas.getContext('2d');
-        c.scale(k, k);
-        LunaScenes.list.find((s) => s.id === id).draw(c, innerWidth, innerHeight, 3.4);
-      }, { id, k: deviceScaleFactor });
-      await page.screenshot({ path: path.join(__dirname, `gallery/images/${id}-${shape}.jpg`), type: 'jpeg', quality: 93 });
+      for (const [folder, k, quality] of [['images', full, 0.93], ['previews', small, 0.82]]) {
+        const jpg = await page.evaluate(({ id, k, quality, width, height }) => {
+          const canvas = document.querySelector('canvas');
+          canvas.width = Math.round(width * k);
+          canvas.height = Math.round(height * k);
+          const c = canvas.getContext('2d');
+          c.scale(k, k);
+          LunaScenes.list.find((s) => s.id === id).draw(c, width, height, 3.4);
+          return canvas.toDataURL('image/jpeg', quality).split(',')[1];
+        }, { id, k, quality, width, height });
+        fs.writeFileSync(path.join(__dirname, `gallery/${folder}/${id}-${device}-still.jpg`), Buffer.from(jpg, 'base64'));
+      }
     }
   }));
   await browser.close();
