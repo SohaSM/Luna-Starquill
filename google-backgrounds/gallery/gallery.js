@@ -23,7 +23,7 @@ const previewFile = (id) => `previews/${id}-${device}-${kind}.${kind === 'moving
 const saveImage = 'Tap <b>Save</b>, then <b>Save Image</b>. It goes into your Photos.';
 const apple = [saveImage, 'Open the <b>Photos</b> app and tap your picture.', 'Tap the <b>Share</b> button.', 'Tap <b>Use as Wallpaper</b>, move it into place, then finish.'];
 const android = ['Open your <b>Photos</b> or <b>Gallery</b> app and tap your picture.', 'Open the menu (often three dots).', 'Tap <b>Set as wallpaper</b> or <b>Use as</b>. The words can differ on your device.'];
-const chromeIPad = [saveImage, 'Open a new tab in <b>Chrome</b>.', 'Tap the <b>pencil</b> in the top corner.', 'Open the background options and choose <b>Camera Roll</b>.', 'Pick your picture, then tap <b>Save</b>.'];
+const chromeApple = [saveImage, 'Open a new tab in <b>Chrome</b>.', 'Tap the <b>pencil</b> at the top of the page.', 'Open the background options and choose <b>Camera Roll</b>.', 'Pick your picture, then tap <b>Save</b>.'];
 const chrome = ['Open a new tab in <b>Chrome</b>.', 'Click <b>Customize Chrome</b> in the bottom corner.', 'Click <b>Change theme</b>, then <b>Upload an image</b>, and choose your picture.'];
 
 const setup = {
@@ -36,12 +36,12 @@ const setup = {
   },
   phone: {
     moving: { motion: '<b>Will it move?</b> Not by itself. An iPhone needs an app that turns the GIF into a Live Photo first, and it only moves on the Lock Screen. Android often needs a live wallpaper app. For an easy wallpaper, choose <b>Still</b>.', steps: [] },
-    still: { motion: '<b>Will it move?</b> No, this is a still picture.', steps: [['iPhone', apple], ['Android', android]] },
+    still: { motion: '<b>Will it move?</b> No, this is a still picture.', steps: [['iPhone wallpaper', apple], ['Behind Google on an iPhone', chromeApple], ['Android wallpaper', android]] },
   },
   tablet: {
     moving: { motion: '<b>Will it move?</b> Not by itself. On an iPad it stays still. An Android tablet often needs a live wallpaper app. For an easy wallpaper, choose <b>Still</b>.', steps: [] },
-    still: { motion: '<b>Will it move?</b> No, this is a still picture. It is square, so you can turn your tablet either way.', steps: [['iPad', apple], ['Android tablet', android]] },
-    google: { motion: '<b>Will it move?</b> No, this is a still picture. The character is big and off to the side, so Google\'s boxes don\'t hide its face.', steps: [['Behind Google on an iPad', chromeIPad]] },
+    still: { motion: '<b>Will it move?</b> No, this is a still picture. It is square, so you can turn your tablet either way. To put it behind Google, choose <b>For Google</b> instead.', steps: [['iPad', apple], ['Android tablet', android]] },
+    google: { motion: '<b>Will it move?</b> No, this is a still picture. The character is big and off to the side, so Google\'s boxes don\'t hide its face.', steps: [['Behind Google on an iPad', chromeApple]] },
   },
 };
 
@@ -93,7 +93,6 @@ async function open({ id, name, about }) {
   $('full').src = previewFile(id); // the small one shows while the big one loads
   $('save').disabled = true;
   preview(false);
-  $('preview').hidden = device !== 'computer' && kind !== 'google';
   $('status').textContent = 'Getting the big picture…';
   $('viewer').showModal();
   $('panel').scrollTop = 0;

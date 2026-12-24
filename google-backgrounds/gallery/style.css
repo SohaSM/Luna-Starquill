@@ -39,6 +39,13 @@ dialog[open] { display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
 #boxes i:nth-of-type(2) { top: 49%; }
 #boxes i:nth-of-type(3) { top: 61.5%; height: 18%; }
 .tablet #boxes::after { content: ""; position: absolute; left: 30%; top: 81.5%; width: 40%; height: 25%; border-radius: 3cqw; background: #f4f6fbf2; }
+.phone #screen.preview { --shape: .4614; }
+.phone #boxes b, .phone #boxes i, .phone #boxes::after { left: 5%; width: 90%; }
+.phone #boxes b { top: 15%; font-size: 15cqw; }
+.phone #boxes i { height: 6%; padding-left: 6cqw; border-radius: 7cqw; font-size: 5cqw; }
+.phone #boxes i:nth-of-type(1) { top: 25%; }
+.phone #boxes i:nth-of-type(2) { top: 32.5%; height: 5%; }
+.phone #boxes i:nth-of-type(3) { top: 39%; height: 11%; }
 .computer #boxes i:nth-of-type(2) { display: none; }
 .computer #boxes i:nth-of-type(3) { top: 51%; }
 #panel { overflow-y: auto; padding: 24px; background: var(--cream); }
@@ -47,7 +54,7 @@ h3 { margin: 16px 0 4px; font-size: 19px; }
 #actions { display: flex; gap: 8px; }
 #actions button { flex: 1; min-height: 52px; font-size: 19px; }
 #preview { width: 100%; margin-top: 8px; }
-#preview[hidden], [data-kind][hidden], #boxes[hidden] { display: none; }
+[data-kind][hidden], #boxes[hidden] { display: none; }
 #status { min-height: 1.45em; margin: 8px 0; font-weight: 700; }
 #motion { margin: 0; }
 ol { margin: 0; padding-left: 24px; }
