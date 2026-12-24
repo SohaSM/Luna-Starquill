@@ -18,22 +18,29 @@
       <button data-device="tablet">Tablet</button>
       <button data-device="computer">Computer</button>
     </div>
-    <div id="kinds" role="group" aria-label="Moving or still">
+    <div id="kinds" role="group" aria-label="Kind of picture">
       <button data-kind="moving">Moving</button>
       <button data-kind="still">Still</button>
+      <button data-kind="google">For Google</button>
     </div>
   </div>
 </header>
 <main id="gallery"></main>
 
 <dialog id="viewer" aria-labelledby="name">
-  <div id="picture"><img id="full" alt=""></div>
+  <div id="picture">
+    <div id="screen">
+      <img id="full" alt="">
+      <div id="boxes" aria-hidden="true" hidden><b>Google</b><i>Search Google</i><i></i><i></i></div>
+    </div>
+  </div>
   <div id="panel">
     <h2 id="name"></h2>
     <div id="actions">
       <button id="save">Save</button>
       <button id="close">Close</button>
     </div>
+    <button id="preview" aria-pressed="false">Preview with Google</button>
     <p id="status" role="status"></p>
     <p id="motion"></p>
     <div id="steps"></div>

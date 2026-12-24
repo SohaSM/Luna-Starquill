@@ -15,13 +15,14 @@ const backgrounds = [
   { id: 'donut-float', name: 'Donut Float', about: 'An axolotl floating in a donut' },
 ];
 
-// Each background has six full-size files (images) and six small ones for the gallery (previews).
+// Each background has seven full-size files (images) and seven small ones for the gallery (previews).
 const fullFile = (id) => `images/${id}-${device}-${kind}.${kind === 'moving' ? 'gif' : 'jpg'}`;
 const previewFile = (id) => `previews/${id}-${device}-${kind}.${kind === 'moving' ? 'webp' : 'jpg'}`;
 
 // ---------- setup steps ----------
 const apple = ['Open the <b>Photos</b> app and tap your picture.', 'Tap the <b>Share</b> button.', 'Tap <b>Use as Wallpaper</b>, move it into place, then finish.'];
 const android = ['Open your <b>Photos</b> or <b>Gallery</b> app and tap your picture.', 'Open the menu (often three dots).', 'Tap <b>Set as wallpaper</b> or <b>Use as</b>. The words can differ on your device.'];
+const chromeIPad = ['Open a new tab in <b>Chrome</b>.', 'Tap the <b>pencil</b> in the top corner.', 'Open the background options and choose <b>Camera Roll</b>.', 'Pick your picture, then tap <b>Save</b>.'];
 const chrome = ['Open a new tab in <b>Chrome</b>.', 'Click <b>Customize Chrome</b> in the bottom corner.', 'Click <b>Change theme</b>, then <b>Upload an image</b>, and choose your picture.'];
 
 const setup = {
@@ -39,6 +40,7 @@ const setup = {
   tablet: {
     moving: { motion: '<b>Will it move?</b> Not by itself. On an iPad it stays still. An Android tablet often needs a live wallpaper app. For an easy wallpaper, choose <b>Still</b>.', steps: [] },
     still: { motion: '<b>Will it move?</b> No, this is a still picture. It is square, so you can turn your tablet either way.', steps: [['iPad', apple], ['Android tablet', android]] },
+    google: { motion: '<b>Will it move?</b> No, this is a still picture. The character is big and off to the side, so Google\'s boxes don\'t hide its face.', steps: [['Behind Google on an iPad', chromeIPad]] },
   },
 };
 
@@ -53,6 +55,9 @@ let device = isIPad ? 'tablet' : !touch ? 'computer' : Math.min(screen.width, sc
 let kind = device !== 'computer' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'moving';
 
 function show() {
+  // Only tablets have the pictures made to fit around Google's boxes.
+  if (device !== 'tablet' && kind === 'google') kind = 'still';
+  document.querySelector('[data-kind=google]').hidden = device !== 'tablet';
   document.body.className = device;
   for (const b of document.querySelectorAll('[data-device]')) b.setAttribute('aria-pressed', b.dataset.device === device);
   for (const b of document.querySelectorAll('[data-kind]')) b.setAttribute('aria-pressed', b.dataset.kind === kind);
@@ -69,6 +74,14 @@ for (const b of document.querySelectorAll('[data-kind]')) b.onclick = () => { ki
 // ---------- full-screen view ----------
 let file, link, loading;
 
+function preview(on) {
+  $('preview').setAttribute('aria-pressed', on);
+  $('preview').textContent = on ? 'Hide preview' : 'Preview with Google';
+  $('screen').classList.toggle('preview', on);
+  $('boxes').hidden = !on;
+}
+$('preview').onclick = () => preview($('boxes').hidden);
+
 async function open({ id, name, about }) {
   const url = fullFile(id);
   const { motion, steps } = setup[device][kind];
@@ -78,6 +91,8 @@ async function open({ id, name, about }) {
   $('full').alt = about;
   $('full').src = previewFile(id); // the small one shows while the big one loads
   $('save').disabled = true;
+  preview(false);
+  $('preview').hidden = device !== 'computer' && kind !== 'google';
   $('status').textContent = 'Getting the big picture…';
   $('viewer').showModal();
   $('panel').scrollTop = 0;

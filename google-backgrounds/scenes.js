@@ -104,7 +104,10 @@ var LunaScenes = (() => {
   // Where the main character goes: lower right, clear of Google's search box.
   // Square pictures (tablets) keep everything near the middle, because the edges get cropped.
   const isSquare = (w, h) => w / h > 0.8 && w / h < 1.25;
+  // For Google on a tablet, the boxes cover the middle, so characters are bigger with their faces peeking out on the left.
+  let spot = null;
   function stage(w, h) {
+    if (spot) return { x: w * spot.x, y: h * spot.y, s: (w / 1250) * spot.zoom };
     if (isSquare(w, h)) return { x: w * 0.5, y: h * 0.61, s: w / 1250 };
     const narrow = w < 760;
     return narrow
@@ -113,7 +116,7 @@ var LunaScenes = (() => {
   }
 
   // Where the small far-away planet goes: upper left, or under the search box on a phone.
-  const far = (w, h) => (isSquare(w, h) ? { x: w * 0.27, y: h * 0.25 } : w < 760 ? { x: w * 0.24, y: h * 0.45 } : { x: w * 0.16, y: h * 0.3 });
+  const far = (w, h) => (spot ? { x: w * 0.8, y: h * 0.27 } : isSquare(w, h) ? { x: w * 0.27, y: h * 0.25 } : w < 760 ? { x: w * 0.24, y: h * 0.45 } : { x: w * 0.16, y: h * 0.3 });
 
   // ---------- 1. Box Drifter ----------
   function smallPlanet(c, t) {
@@ -932,20 +935,29 @@ var LunaScenes = (() => {
   // ---------- running a scene on a canvas ----------
   // light: true means the page needs dark text on top.
   const list = [
-    { id: 'box-drifter', name: 'Box Drifter', draw: boxDrifter },
-    { id: 'moon-nap', name: 'Moon Nap', draw: moonNap },
-    { id: 'pocket-planet', name: 'Pocket Planet', draw: pocketPlanet },
-    { id: 'dragon-flight', name: 'Dragon Flight', draw: dragonFlight },
-    { id: 'star-fishing', name: 'Star Fishing', draw: starFishing },
-    { id: 'teacup-saucer', name: 'Teacup Saucer', draw: teacupSaucer },
-    { id: 'jelly-drift', name: 'Jelly Drift', draw: jellyDrift },
-    { id: 'sky-whale', name: 'Sky Whale', draw: skyWhale },
-    { id: 'balloon-bear', name: 'Balloon Bear', draw: balloonBear },
-    { id: 'donut-float', name: 'Donut Float', draw: donutFloat },
-    { id: 'cozy-desk', name: 'Cozy Desk', draw: cozyDesk, light: true },
-    { id: 'sea-dragon', name: 'Sea Dragon', draw: seaDragon, light: true },
-    { id: 'frog-pond', name: 'Frog Pond', draw: frogPond, light: true },
+    { id: 'box-drifter', name: 'Box Drifter', draw: boxDrifter, google: { x: 0.24, y: 0.57, zoom: 1.15 } },
+    { id: 'moon-nap', name: 'Moon Nap', draw: moonNap, google: { x: 0.34, y: 0.47, zoom: 1.7 } },
+    { id: 'pocket-planet', name: 'Pocket Planet', draw: pocketPlanet, google: { x: 0.20, y: 0.66, zoom: 1.5 } },
+    { id: 'dragon-flight', name: 'Dragon Flight', draw: dragonFlight, google: { x: 0.42, y: 0.60, zoom: 1.9 } },
+    { id: 'star-fishing', name: 'Star Fishing', draw: starFishing, google: { x: 0.06, y: 0.56, zoom: 1.6 } },
+    { id: 'teacup-saucer', name: 'Teacup Saucer', draw: teacupSaucer, google: { x: 0.17, y: 0.61, zoom: 1.5 } },
+    { id: 'jelly-drift', name: 'Jelly Drift', draw: jellyDrift, google: { x: 0.17, y: 0.52, zoom: 1.15 } },
+    { id: 'sky-whale', name: 'Sky Whale', draw: skyWhale, google: { x: 0.45, y: 0.44, zoom: 1.9 } },
+    { id: 'balloon-bear', name: 'Balloon Bear', draw: balloonBear, google: { x: 0.18, y: 0.49, zoom: 1.35 } },
+    { id: 'donut-float', name: 'Donut Float', draw: donutFloat, google: { x: 0.17, y: 0.54, zoom: 1.15 } },
+    { id: 'cozy-desk', name: 'Cozy Desk', draw: cozyDesk, light: true, google: { x: 0.27, y: 0.41, zoom: 1.7 } },
+    { id: 'sea-dragon', name: 'Sea Dragon', draw: seaDragon, light: true, google: { x: 0.36, y: 0.61, zoom: 1.9 } },
+    { id: 'frog-pond', name: 'Frog Pond', draw: frogPond, light: true, google: { x: 0.20, y: 0.49, zoom: 1.25 } },
   ];
+
+  function draw(id, c, w, h, t) {
+    list.find((s) => s.id === id).draw(c, w, h, t);
+  }
+  function drawForGoogle(id, c, w, h, t) {
+    spot = list.find((s) => s.id === id).google;
+    draw(id, c, w, h, t);
+    spot = null;
+  }
 
   function play(canvas, id) {
     const c = canvas.getContext('2d');
@@ -972,5 +984,5 @@ var LunaScenes = (() => {
 
   const isLight = (id) => !!list.find((s) => s.id === id)?.light;
 
-  return { list, play, isLight };
+  return { list, draw, drawForGoogle, play, isLight };
 })();
