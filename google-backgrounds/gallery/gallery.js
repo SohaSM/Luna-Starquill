@@ -20,6 +20,9 @@ const sections = [
     { id: 'dragon-flight', name: 'Dragon Flight', about: 'A purple dragon flying past the moon' },
   ] },
   { name: 'Animal Friends', backgrounds: [
+    { id: 'penguin-float', name: 'Penguin Float', about: 'A penguin in a red scarf floating on a piece of ice' },
+    { id: 'bunny-cloud', name: 'Bunny Cloud', about: 'A white bunny asleep on a pink cloud' },
+    { id: 'fox-leaves', name: 'Fox Leaves', about: 'A little fox sitting in a pile of autumn leaves' },
     { id: 'frog-pond', name: 'Frog Pond', about: 'A frog on a lily pad under a toadstool in the rain' },
     { id: 'sky-whale', name: 'Sky Whale', about: 'A whale with a house and trees on its back' },
     { id: 'balloon-bear', name: 'Balloon Bear', about: 'A bear waving from a hot air balloon' },

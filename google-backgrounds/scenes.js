@@ -1321,6 +1321,72 @@ var LunaScenes = (() => {
     });
   }
 
+  // ---------- 21 to 23. More animal friends ----------
+  // A round sitting animal. The middle of its face is at 0, 0.
+  function critter(c, t, { fur, shade, light, ears, beak, asleep, every = 4.3 }) {
+    shape(c, 'M-84 60C-130 120 -120 210 0 210C120 210 130 120 84 60Z', fur, { inside: [['M50 40C90 120 60 190 -30 220H140V40Z', shade], [oval(0, 150, 62, 62), light]] });
+    for (const side of [-1, 1]) {
+      shape(c, oval(side * 48, 206, 36, 20), beak ? '#ffb14d' : fur);
+      if (ears) at(c, side * 60, -74, side * (0.16 + Math.sin(t * 1.6) * 0.05), 1, () => { shape(c, ears, fur); at(c, 0, -6, 0, 0.56, () => shape(c, ears, light, { line: 0 })); });
+      at(c, side * 92, 92, -side * (0.35 + Math.sin(t * 1.6) * 0.1), 1, () => shape(c, oval(0, 34, 24, 46), fur));
+    }
+    shape(c, oval(0, 0, 122, 106), fur, { inside: [['M-140 46C-40 100 90 60 114 -44L150 120H-140Z', shade], [oval(-42, 22, 54, 58), light], [oval(42, 22, 54, 58), light]] });
+    const shut = asleep ? 1 : blink(t, every);
+    for (const side of [-1, 1]) {
+      if (shut > 0.6) stroke(c, `M${side * 46 - 17} 4q17 13 34 0`);
+      else { c.fillStyle = INK; c.fill(oval(side * 46, 2, 16, 21 * (1 - shut))); c.fillStyle = '#fff'; c.fill(oval(side * 46 - 5, -6, 6, 7 * (1 - shut))); }
+      c.fillStyle = 'rgba(255,100,130,.5)'; c.fill(oval(side * 74, 32, 15, 9));
+    }
+    if (beak) shape(c, 'M-20 20Q0 8 20 20Q12 42 0 44Q-12 42 -20 20Z', '#ffb14d', { line: 5 });
+    else { shape(c, oval(0, 22, 10, 7), INK, { line: 0 }); stroke(c, 'M-16 36Q-8 46 0 36Q8 46 16 36', 5); }
+  }
+
+  function penguinFloat(c, w, h, t) {
+    sky(c, w, h, t, '#2a5f8f', '#0b1d3f');
+    const { x, y, s } = stage(w, h);
+    const sea = y + 130 * s;
+    c.fillStyle = '#2f86b8'; c.fillRect(0, sea, w, h - sea);
+    c.fillStyle = '#2674a3'; c.fillRect(0, sea + 130 * s, w, h);
+    at(c, x, y - 60 * s + Math.sin(t * 0.8) * 8 * s, Math.sin(t * 0.8) * 0.03, s, () => {
+      shape(c, 'M-250 190L-200 164H190L256 196L210 266L60 290L-170 272Z', '#f2fbff', { inside: [['M-260 222H270V300H-260Z', '#b9dff0']] });
+      critter(c, t, { fur: '#4a5b8f', shade: '#364575', light: '#fdfaf2', beak: true });
+      shape(c, 'M-92 70C-40 104 40 104 92 70V104C40 138 -40 138 -92 104Z', '#ff7a8a');
+      shape(c, 'M44 104L84 98L96 182L54 188Z', '#ff7a8a', { inside: [['M40 160H110V174H40Z', '#fff']] });
+    });
+  }
+
+  function bunnyCloud(c, w, h, t) {
+    sky(c, w, h, t, '#6a4a9c', '#1b1440');
+    const { x, y, s } = stage(w, h);
+    at(c, x, y - 30 * s + Math.sin(t * 0.8) * 12 * s, 0, s, () => {
+      critter(c, t, { fur: '#fff', shade: '#d9d3f0', light: '#ffe3ef', ears: 'M-26 20C-46 -60 -34 -140 0 -140C34 -140 46 -60 26 20Z', asleep: true });
+      shape(c, 'M-250 230C-300 230 -310 160 -250 150C-244 100 -170 90 -140 126C-110 84 -30 90 -10 132C20 92 110 92 130 134C170 100 240 118 240 158C300 164 300 230 250 230Z', '#ffd9ec', { inside: [['M-310 196H310V240H-310Z', '#eab4d6']] });
+    });
+    for (let i = 0; i < 3; i++) {
+      const k = (t * 0.25 + i / 3) % 1;
+      c.globalAlpha = Math.sin(k * Math.PI);
+      at(c, x + (130 + k * 60) * s, y - (110 + k * 150) * s, 0.1, s * (0.6 + k * 0.6), () => stroke(c, 'M-18 -18H18L-18 18H18', 9, '#fff'));
+      c.globalAlpha = 1;
+    }
+  }
+
+  function foxLeaves(c, w, h, t) {
+    const { x, y, s } = stage(w, h);
+    c.fillStyle = '#ffe2b0'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#ffcf8c'; for (let i = -4; i < 5; i++) c.fill(oval(x + i * 300 * s, y + 150 * s, 220 * s, 260 * s));
+    c.fillStyle = '#e59a5c'; c.fillRect(0, y + 130 * s, w, h);
+    const leaf = 'M0 -34C30 -20 30 14 0 34C-30 14 -30 -20 0 -34Z', colors = ['#e8604c', '#ffb14d', '#c9483f', '#f7d154'];
+    at(c, x, y - 60 * s, 0, s, () => {
+      at(c, 100, 150, Math.sin(t * 1.4) * 0.08, 1, () => shape(c, 'M0 40C90 60 190 0 170 -100C120 -110 70 -60 0 0Z', '#ff9a4d', { inside: [['M110 -120H200V-40L120 -50Z', '#fff4e6']] }));
+      critter(c, t, { fur: '#ff9a4d', shade: '#dd7433', light: '#fff4e6', ears: 'M-44 30L-16 -74Q0 -84 14 -66L44 30Z', every: 3.9 });
+      for (let i = 0; i < 15; i++) at(c, -250 + i * 36, 214 + (i % 3) * 14, i * 1.3, 1, () => shape(c, leaf, colors[i % 4], { line: 5 }));
+    });
+    for (let i = 0; i < 9; i++) {
+      const k = (t * 0.13 + i * 0.37) % 1;
+      at(c, w * ((i * 0.23 + 0.06) % 1) + Math.sin(t * 0.8 + i) * 22, k * (h + 100) - 50, i + Math.sin(t * 1.2 + i) * 0.6, s * 0.8, () => shape(c, leaf, colors[i % 4], { line: 5 }));
+    }
+  }
+
   const list = [
     { id: 'box-drifter', name: 'Box Drifter', draw: boxDrifter, google: { x: 0.50, y: 0.53, zoom: 1.5 } },
     { id: 'moon-nap', name: 'Moon Nap', draw: moonNap, google: { x: 0.50, y: 0.53, zoom: 1.9 } },
@@ -1342,6 +1408,9 @@ var LunaScenes = (() => {
     { id: 'kitchen-disaster', name: 'Kitchen Disaster', draw: kitchenDisaster, google: { x: 0.50, y: 0.53, zoom: 1.45 } },
     { id: 'rocket-ride', name: 'Rocket Ride', draw: rocketRide, google: { x: 0.50, y: 0.53, zoom: 1.6 } },
     { id: 'moon-camp', name: 'Moon Camp', draw: moonCamp, google: { x: 0.50, y: 0.53, zoom: 1.5 } },
+    { id: 'penguin-float', name: 'Penguin Float', draw: penguinFloat, google: { x: 0.50, y: 0.53, zoom: 1.7 } },
+    { id: 'bunny-cloud', name: 'Bunny Cloud', draw: bunnyCloud, google: { x: 0.50, y: 0.53, zoom: 1.7 } },
+    { id: 'fox-leaves', name: 'Fox Leaves', draw: foxLeaves, light: true, google: { x: 0.50, y: 0.53, zoom: 1.7 } },
   ];
 
   function draw(id, c, w, h, t) {
