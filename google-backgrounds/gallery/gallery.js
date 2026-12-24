@@ -1,18 +1,35 @@
-// To add a background: draw it in scenes.js, run make-images.js and make-gifs.js, then add a line here.
-const backgrounds = [
-  { id: 'cozy-desk', name: 'Cozy Desk', about: 'A black kitten on a notebook beside a cat mug and iced coffee' },
-  { id: 'frog-pond', name: 'Frog Pond', about: 'A frog on a lily pad under a toadstool in the rain' },
-  { id: 'sea-dragon', name: 'Sea Dragon', about: 'A small blue dragon on soft blue waves' },
-  { id: 'box-drifter', name: 'Box Drifter', about: 'A pink space kitten drifting in a box' },
-  { id: 'moon-nap', name: 'Moon Nap', about: 'A baby dragon asleep on a crescent moon' },
-  { id: 'pocket-planet', name: 'Pocket Planet', about: 'A bunny on a tiny planet' },
-  { id: 'dragon-flight', name: 'Dragon Flight', about: 'A purple dragon flying past the moon' },
-  { id: 'star-fishing', name: 'Star Fishing', about: 'An orange cat on a cloud fishing for stars' },
-  { id: 'teacup-saucer', name: 'Teacup Saucer', about: 'A little alien in a flying teacup' },
-  { id: 'jelly-drift', name: 'Jelly Drift', about: 'Glowing jellyfish among the stars' },
-  { id: 'sky-whale', name: 'Sky Whale', about: 'A whale with a house and trees on its back' },
-  { id: 'balloon-bear', name: 'Balloon Bear', about: 'A bear waving from a hot air balloon' },
-  { id: 'donut-float', name: 'Donut Float', about: 'An axolotl floating in a donut' },
+// To add a background: draw it in scenes.js, run make-images.js and make-gifs.js, then add a line to a section here.
+const sections = [
+  { name: 'Space Crew', backgrounds: [
+    { id: 'space-crew', name: 'Space Crew', about: 'Three little astronauts waving in space' },
+    { id: 'whos-sus', name: 'Who\'s Sus?', about: 'A worried blue astronaut beside a sneaky purple one with a monster tail' },
+    { id: 'vent-peek', name: 'Vent Peek', about: 'A little astronaut peeking out of a vent' },
+    { id: 'wire-fixer', name: 'Wire Fixer', about: 'A little astronaut fixing sparking wires' },
+    { id: 'crew-meeting', name: 'Crew Meeting', about: 'Three little astronauts around a table with a big red button' },
+    { id: 'rocket-ride', name: 'Rocket Ride', about: 'A little astronaut riding a rocket' },
+    { id: 'boba-break', name: 'Boba Break', about: 'A little astronaut hugging a giant boba tea' },
+  ] },
+  { name: 'Cats', backgrounds: [
+    { id: 'cozy-desk', name: 'Cozy Desk', about: 'A black kitten on a notebook beside a cat mug and iced coffee' },
+    { id: 'star-fishing', name: 'Star Fishing', about: 'An orange cat on a cloud fishing for stars' },
+    { id: 'box-drifter', name: 'Box Drifter', about: 'A pink space kitten drifting in a box' },
+  ] },
+  { name: 'Dragons', backgrounds: [
+    { id: 'sea-dragon', name: 'Sea Dragon', about: 'A small blue dragon on soft blue waves' },
+    { id: 'moon-nap', name: 'Moon Nap', about: 'A baby dragon asleep on a crescent moon' },
+    { id: 'dragon-flight', name: 'Dragon Flight', about: 'A purple dragon flying past the moon' },
+  ] },
+  { name: 'Animal Friends', backgrounds: [
+    { id: 'frog-pond', name: 'Frog Pond', about: 'A frog on a lily pad under a toadstool in the rain' },
+    { id: 'sky-whale', name: 'Sky Whale', about: 'A whale with a house and trees on its back' },
+    { id: 'balloon-bear', name: 'Balloon Bear', about: 'A bear waving from a hot air balloon' },
+    { id: 'donut-float', name: 'Donut Float', about: 'An axolotl floating in a donut' },
+    { id: 'jelly-drift', name: 'Jelly Drift', about: 'Glowing jellyfish among the stars' },
+  ] },
+  { name: 'Planets and Aliens', backgrounds: [
+    { id: 'pocket-planet', name: 'Pocket Planet', about: 'A bunny on a tiny planet' },
+    { id: 'teacup-saucer', name: 'Teacup Saucer', about: 'A little alien in a flying teacup' },
+  ] },
 ];
 
 // Each background has seven full-size files (images) and seven small ones for the gallery (previews).
@@ -72,11 +89,18 @@ function show() {
   for (const b of document.querySelectorAll('[data-device]')) b.setAttribute('aria-pressed', b.dataset.device === device);
   for (const b of document.querySelectorAll('[data-use]')) b.setAttribute('aria-pressed', b.dataset.use === use);
   for (const b of document.querySelectorAll('[data-kind]')) b.setAttribute('aria-pressed', b.dataset.kind === kind);
-  $('gallery').replaceChildren(...backgrounds.map((background) => {
-    const button = document.createElement('button');
-    button.append(Object.assign(new Image(), { loading: 'lazy', alt: background.about, src: previewFile(background.id) }), background.name);
-    button.onclick = () => open(background);
-    return button;
+  $('gallery').replaceChildren(...sections.map(({ name, backgrounds }) => {
+    const section = document.createElement('section');
+    section.id = sectionId(name);
+    const grid = Object.assign(document.createElement('div'), { className: 'grid' });
+    grid.append(...backgrounds.map((background) => {
+      const button = document.createElement('button');
+      button.append(Object.assign(new Image(), { loading: 'lazy', alt: background.about, src: previewFile(background.id) }), background.name);
+      button.onclick = () => open(background);
+      return button;
+    }));
+    section.append(Object.assign(document.createElement('h2'), { textContent: name }), grid);
+    return section;
   }));
 }
 for (const b of document.querySelectorAll('[data-device]')) b.onclick = () => { device = b.dataset.device; show(); };
@@ -150,4 +174,6 @@ $('viewer').onclose = () => {
   file = link = undefined;
 };
 
+const sectionId = (name) => name.toLowerCase().replaceAll(' ', '-');
+$('sections').append(...sections.map(({ name }) => Object.assign(document.createElement('a'), { href: '#' + sectionId(name), textContent: name })));
 show();
