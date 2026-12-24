@@ -20,9 +20,10 @@ const fullFile = (id) => `images/${id}-${device}-${kind}.${kind === 'moving' ? '
 const previewFile = (id) => `previews/${id}-${device}-${kind}.${kind === 'moving' ? 'webp' : 'jpg'}`;
 
 // ---------- setup steps ----------
-const apple = ['Open the <b>Photos</b> app and tap your picture.', 'Tap the <b>Share</b> button.', 'Tap <b>Use as Wallpaper</b>, move it into place, then finish.'];
+const saveImage = 'Tap <b>Save</b>, then <b>Save Image</b>. It goes into your Photos.';
+const apple = [saveImage, 'Open the <b>Photos</b> app and tap your picture.', 'Tap the <b>Share</b> button.', 'Tap <b>Use as Wallpaper</b>, move it into place, then finish.'];
 const android = ['Open your <b>Photos</b> or <b>Gallery</b> app and tap your picture.', 'Open the menu (often three dots).', 'Tap <b>Set as wallpaper</b> or <b>Use as</b>. The words can differ on your device.'];
-const chromeIPad = ['Open a new tab in <b>Chrome</b>.', 'Tap the <b>pencil</b> in the top corner.', 'Open the background options and choose <b>Camera Roll</b>.', 'Pick your picture, then tap <b>Save</b>.'];
+const chromeIPad = [saveImage, 'Open a new tab in <b>Chrome</b>.', 'Tap the <b>pencil</b> in the top corner.', 'Open the background options and choose <b>Camera Roll</b>.', 'Pick your picture, then tap <b>Save</b>.'];
 const chrome = ['Open a new tab in <b>Chrome</b>.', 'Click <b>Customize Chrome</b> in the bottom corner.', 'Click <b>Change theme</b>, then <b>Upload an image</b>, and choose your picture.'];
 
 const setup = {

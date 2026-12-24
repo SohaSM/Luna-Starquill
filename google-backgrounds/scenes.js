@@ -939,7 +939,7 @@ var LunaScenes = (() => {
     { id: 'moon-nap', name: 'Moon Nap', draw: moonNap, google: { x: 0.34, y: 0.47, zoom: 1.7 } },
     { id: 'pocket-planet', name: 'Pocket Planet', draw: pocketPlanet, google: { x: 0.20, y: 0.66, zoom: 1.5 } },
     { id: 'dragon-flight', name: 'Dragon Flight', draw: dragonFlight, google: { x: 0.42, y: 0.60, zoom: 1.9 } },
-    { id: 'star-fishing', name: 'Star Fishing', draw: starFishing, google: { x: 0.06, y: 0.56, zoom: 1.6 } },
+    { id: 'star-fishing', name: 'Star Fishing', draw: starFishing, google: { x: 0.17, y: 0.5, zoom: 0.8 } },
     { id: 'teacup-saucer', name: 'Teacup Saucer', draw: teacupSaucer, google: { x: 0.17, y: 0.61, zoom: 1.5 } },
     { id: 'jelly-drift', name: 'Jelly Drift', draw: jellyDrift, google: { x: 0.17, y: 0.52, zoom: 1.15 } },
     { id: 'sky-whale', name: 'Sky Whale', draw: skyWhale, google: { x: 0.45, y: 0.44, zoom: 1.9 } },
