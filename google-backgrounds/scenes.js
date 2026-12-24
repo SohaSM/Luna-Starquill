@@ -939,40 +939,63 @@ var LunaScenes = (() => {
   // light: true means the page needs dark text on top.
   // ---------- 14 to 20. Space Crew ----------
   const SUITS = { coral: ['#ff8a7a', '#d9604f'], mint: ['#7fdcc0', '#4fb098'], sunny: ['#ffd66b', '#e0a83c'], grape: ['#b79bff', '#8a6ad6'], sky: ['#7cc4ff', '#4c93d9'], bubblegum: ['#ff9fd0', '#db6fa8'] };
+  // What each alien looks like inside its helmet: skin, shadow, spots, and eyes as [x, y, size].
+  const ALIENS = {
+    captain: ['#7fe3c4', '#54bd9f', '#4aa98e', [[0, -14, 37]]],
+    doctor: ['#d3f27a', '#a9cf4c', '#93b93c', [[-52, -6, 21], [0, -30, 21], [52, -6, 21]]],
+    chef: ['#c9a2ff', '#a07bdc', '#8d66cc', [[-34, -30, 18], [34, -30, 18], [-60, 6, 11], [60, 6, 11]]],
+    gardener: ['#8fdc84', '#62b35e', '#509f4d', [[-52, -12, 28], [52, -12, 28]]],
+    inventor: ['#ffb566', '#e08d3f', '#cf7a30', [[-40, -10, 32], [44, -10, 20]]],
+    muffin: ['#ffd0ec', '#ec9fcb', '#e38abf', [[-40, -6, 26], [40, -6, 26]]],
+  };
 
-  // A little astronaut. The middle of its helmet is at 0, 0. Arms are angles: 0 hangs down, 3 points up.
-  function buddy(c, t, suit, { left = 0.5, right = 0.5, look = 0, eyes = 'open', mouth = 'smile', blinkEvery = 4.3, legs = true } = {}) {
+  // A tentacle that hangs from 0, 0, gets thinner, and curls at the tip.
+  function tentacle(c, t, phase, long, color, shade) {
+    const q = Math.sin(t * 1.8 + phase) * 9;
+    shape(c, `M-27 0C-27 ${long * 0.5} ${-22 + q} ${long * 0.8} ${-4 + q} ${long}C${10 + q} ${long + 14} ${32 + q} ${long + 6} ${28 + q} ${long - 12}C${16 + q} ${long - 8} ${14 + q} ${long * 0.75} 27 0C27 -30 -27 -30 -27 0Z`, color, { inside: [[`M8 -40C16 ${long * 0.4} ${4 + q} ${long * 0.8} ${2 + q} ${long + 30}H70V-40Z`, shade]] });
+    c.fillStyle = 'rgba(255,255,255,.55)';
+    for (const [k, r] of [[0.3, 7], [0.54, 5.5], [0.76, 4]]) c.fill(oval(-8 + q * k, long * k, r));
+  }
+
+  // A little alien in a space suit. The middle of its helmet is at 0, 0. Its arms are tentacles: angle 0 hangs down, 3 points up.
+  function buddy(c, t, suit, { job, left = 0.5, right = 0.5, look = 0, mouth = 'smile', blinkEvery = 4.3, legs = true }) {
     const [color, shade] = SUITS[suit];
-    const arm = (side, angle) => at(c, side * 84, 74, -side * angle, 1, () => shape(c, 'M-24 0C-24 -30 24 -30 24 0V58C24 88 -24 88 -24 58Z', color, { inside: [['M-30 44H30V100H-30Z', '#fff4e6']] }));
-    if (legs) for (const side of [-1, 1]) shape(c, oval(side * 44, 196, 40, 26), shade);
-    // antenna with a star on top
+    const [skin, skinDark, spots, eyes] = ALIENS[job];
+    const arm = (side, angle) => at(c, side * 82, 78, -side * angle, 1, () => { c.scale(-side, 1); tentacle(c, t, side * 1.4, 100, skin, skinDark); });
+    if (job === 'captain') shape(c, `M-60 50C-130 90 -150 150 ${-146 + Math.sin(t * 1.4) * 8} 186C-60 172 60 172 ${146 + Math.sin(t * 1.4) * 8} 186C150 150 130 90 60 50Z`, '#ff6b75', { inside: [['M40 50C90 110 100 160 90 220H170V50Z', '#c93f4f']] });
+    if (legs) for (const [i, x] of [-66, 62, -24, 22].entries()) at(c, x, 146, 0, 0.82, () => { if (i % 2) c.scale(-1, 1); tentacle(c, t, i * 1.6, 76, skin, skinDark); });
+    // antenna with a star on top, unless there is a hat or a flower in the way
     const wag = Math.sin(t * 1.8) * 8;
-    stroke(c, `M0 -110Q4 -140 ${wag} -158`, 8);
-    at(c, wag, -172, wag * 0.03, 1, () => shape(c, starPath(24, 0.55), '#ffe07a', { line: 5 }));
-    shape(c, 'M-86 50C-116 120 -108 192 -60 192H60C108 192 116 120 86 50Z', color, { inside: [['M50 40C70 110 40 170 -20 200H130V40Z', shade]] });
-    at(c, 0, 148, 0, 1, () => shape(c, starPath(20, 0.55), '#fff4e6', { line: 0 }));
+    if (!['captain', 'chef', 'gardener'].includes(job)) {
+      stroke(c, `M0 -110Q4 -140 ${wag} -158`, 8);
+      at(c, wag, -172, wag * 0.03, 1, () => shape(c, starPath(24, 0.55), '#ffe07a', { line: 5 }));
+    }
+    // jelly-bell body
+    shape(c, 'M-80 50C-124 104 -126 160 -96 166C-80 180 -60 180 -48 166C-34 182 -14 182 0 166C14 182 34 182 48 166C60 180 80 180 96 166C126 160 124 104 80 50Z', color, { inside: [['M50 40C76 100 50 150 -10 200H140V40Z', shade]] });
+    at(c, 0, 136, 0, 1, () => shape(c, starPath(18, 0.55), '#fff4e6', { line: 0 }));
     arm(-1, left);
     arm(1, right);
-    // helmet, then the face behind its window
+    // helmet, then the face behind its glass
     shape(c, oval(0, 0, 126, 116), color, { inside: [['M-140 50C-40 110 90 70 118 -50L150 130H-140Z', shade]] });
-    const glass = oval(0, 6, 98, 80);
-    shape(c, glass, '#fff4e6', { inside: [['M-110 60C-20 96 70 70 104 -10V110H-110Z', '#f1d9cb']] });
-    const shut = eyes === 'asleep' ? 1 : blink(t, blinkEvery);
-    for (const side of [-1, 1]) {
-      const ex = side * 42 + look;
-      if (shut > 0.6) stroke(c, `M${ex - 16} 4q16 12 32 0`);
-      else {
-        c.fillStyle = INK; c.fill(oval(ex, 2, 17, 23 * (1 - shut)));
-        c.fillStyle = '#fff'; c.fill(oval(ex - 5, -7, 6.5, 7.5 * (1 - shut))); c.fill(oval(ex + 6, 10, 3));
-        if (eyes === 'sly') { c.fillStyle = '#fff4e6'; c.fillRect(ex - 24, -26, 48, 22); stroke(c, `M${ex - 20} ${side * 3 - 5}L${ex + 20} ${-side * 3 - 5}`); }
-      }
-      c.fillStyle = 'rgba(255,100,130,.45)'; c.fill(oval(side * 70 + look * 0.4, 30, 14, 9));
+    const glass = oval(0, 2, 104, 88);
+    shape(c, glass, skin, { inside: [['M-120 56C-20 100 76 70 108 -16V110H-120Z', skinDark], [oval(-86, -34, 13, 17), spots], [oval(88, -36, 11, 15), spots], [oval(-92, 26, 8, 11), spots], [oval(-20, 80, 15, 9), spots], [oval(34, 74, 9, 7), spots]] });
+    const shut = blink(t, blinkEvery);
+    for (const [ex, ey, r] of eyes) {
+      if (shut > 0.6) { stroke(c, `M${ex - r * 0.8} ${ey}q${r * 0.8} ${r * 0.6} ${r * 1.6} 0`); continue; }
+      const e = oval(ex, ey, r, r * (1 - shut));
+      shape(c, e, '#fff', { line: 5 });
+      c.save();
+      c.clip(e);
+      c.fillStyle = INK; c.fill(oval(ex + look * r * 0.022, ey + 2, r * 0.66, r * 0.72));
+      c.fillStyle = '#fff'; c.fill(oval(ex + look * r * 0.022 - r * 0.2, ey - r * 0.24, r * 0.25));
+      c.restore();
     }
-    if (mouth === 'smile') stroke(c, `M${look - 13} 30q13 15 26 0`, 5);
-    if (mouth === 'oh') shape(c, oval(look, 40, 9, 11), '#d9586f', { line: 5 });
-    if (mouth === 'worry') stroke(c, `M${look - 16} 40q8 -10 16 0t16 0`, 5);
-    if (mouth === 'fangs') { stroke(c, `M${look - 22} 30q22 18 44 0`, 5); for (const side of [-1, 1]) shape(c, `M${look + side * 12 - 6} 36h12l-6 13Z`, '#fff', { line: 3.5 }); }
-    stroke(c, 'M-78 -26C-70 -46 -58 -56 -42 -62', 11, 'rgba(255,255,255,.95)');
+    const mx = look * 0.5;
+    if (mouth === 'smile') { shape(c, `M${mx - 19} 34Q${mx} 44 ${mx + 19} 34Q${mx + 14} 62 ${mx} 62Q${mx - 14} 62 ${mx - 19} 34Z`, '#7a2f55', { line: 5, inside: [[oval(mx + 2, 60, 11, 8), '#ff8fb0']] }); shape(c, `M${mx - 9} 39h10l-5 9Z`, '#fff', { line: 0 }); }
+    if (mouth === 'oh') shape(c, oval(mx, 50, 11, 13), '#7a2f55', { line: 5 });
+    if (mouth === 'worry') stroke(c, `M${mx - 24} 50q8 -12 16 0t16 0t16 0`, 5);
+    stroke(c, 'M-84 -30C-76 -50 -62 -64 -44 -70', 10, 'rgba(255,255,255,.85)');
+    outfit(c, t, job);
   }
 
   // Inside the spaceship: a wall with a round window, and a floor.
@@ -1003,6 +1026,62 @@ var LunaScenes = (() => {
     stroke(c, `M0 ${floor}H${w}`, 6 * s);
   }
 
+  // The crew. Each one is a different alien with a job, a suit colour and an outfit.
+  const captain = (c, t, o) => buddy(c, t, 'sky', { ...o, job: 'captain' });
+  const doctor = (c, t, o) => buddy(c, t, 'mint', { ...o, job: 'doctor' });
+  const chef = (c, t, o) => buddy(c, t, 'coral', { ...o, job: 'chef' });
+  const gardener = (c, t, o) => buddy(c, t, 'sunny', { ...o, job: 'gardener' });
+  const inventor = (c, t, o) => buddy(c, t, 'grape', { ...o, job: 'inventor' });
+  const muffin = (c, t, o) => buddy(c, t, 'bubblegum', { ...o, job: 'muffin' });
+
+  function outfit(c, t, job) {
+    if (job === 'captain') {
+      shape(c, 'M-128 -62C-150 -96 150 -96 128 -62C60 -88 -60 -88 -128 -62Z', '#2f3f86');
+      shape(c, 'M-92 -84C-130 -150 -90 -196 -44 -178C-20 -206 24 -206 44 -178C92 -196 130 -150 92 -84C40 -102 -40 -102 -92 -84Z', '#3f55b0', { inside: [['M30 -210C70 -150 60 -110 40 -80H140V-210Z', '#2f3f86']] });
+      at(c, 0, -138, 0, 1, () => shape(c, starPath(27, 0.55), '#ffd97a', { line: 5 }));
+      at(c, 84, -150, 0.3 + Math.sin(t * 1.6) * 0.08, 1, () => shape(c, 'M0 0C-14 -50 20 -92 66 -84C76 -50 50 -8 0 0Z', '#ff9fd0', { inside: [['M0 0L60 -78L76 -84L60 0Z', '#db6fa8']] }));
+    }
+    if (job === 'doctor') {
+      shape(c, 'M-128 -34C-60 -96 60 -110 118 -56L108 -82C60 -132 -70 -124 -122 -62Z', '#fff');
+      at(c, 82, -84, 0.6, 1, () => { shape(c, 'M-34 -13H34C46 -13 46 13 34 13H-34C-46 13 -46 -13 -34 -13Z', '#ffd9b0', { line: 5 }); stroke(c, 'M-10 -6v12M0 -6v12M10 -6v12', 3.5, '#c98d52'); });
+      shape(c, 'M0 162C-38 138 -24 110 0 126C24 110 38 138 0 162Z', '#ff7f9f', { line: 5 });
+    }
+    if (job === 'chef') {
+      const puff = Math.sin(t * 1.6) * 4;
+      shape(c, `M-70 -92C-140 -120 -112 -196 -58 -180C-40 ${-226 - puff} 40 ${-226 - puff} 58 -180C112 -196 140 -120 70 -92Z`, '#fff', { inside: [['M50 -230C70 -160 60 -120 40 -80H140V-230Z', '#dcdff0']] });
+      shape(c, 'M-76 -118C-30 -132 30 -132 76 -118V-82C30 -98 -30 -98 -76 -82Z', '#fff');
+      shape(c, 'M-50 100H50L58 160C30 176 -30 176 -58 160Z', '#fff', { line: 5 });
+      stroke(c, 'M-20 128H20V148H-20Z', 5, '#dcdff0');
+      c.fillStyle = 'rgba(255,255,255,.9)'; c.fill(oval(-66, 44, 15, 10)); c.fill(oval(76, -40, 12, 9)); c.fill(oval(58, 54, 9, 7));
+    }
+    if (job === 'gardener') at(c, 0, -112, Math.sin(t * 1.4) * 0.08, 1, () => {
+      stroke(c, 'M0 0Q-8 -34 0 -60', 10, INK); stroke(c, 'M0 0Q-8 -34 0 -60', 4, '#5fb878');
+      shape(c, 'M-3 -18C-30 -52 -64 -42 -70 -28C-52 -8 -24 -4 -3 -18Z', '#8edc9a', { line: 5 });
+      for (let i = 0; i < 6; i++) shape(c, oval(Math.cos(i * TAU / 6) * 30, -84 + Math.sin(i * TAU / 6) * 30, 21), '#ff9fd0', { line: 5 });
+      shape(c, oval(0, -84, 19), '#fff4e6', { line: 5 });
+    });
+    if (job === 'inventor') {
+      stroke(c, 'M-116 -48C-80 -106 80 -106 116 -48', 24); stroke(c, 'M-116 -48C-80 -106 80 -106 116 -48', 13, '#8a5a44');
+      for (const side of [-1, 1]) { shape(c, oval(side * 40, -96, 34, 28), '#e0a83c'); shape(c, oval(side * 40, -96, 21, 16), '#a8ecff', { line: 5 }); stroke(c, `M${side * 40 - 9} -100l9 -6`, 5, '#fff'); }
+      shape(c, 'M-94 116C-40 132 40 132 94 116V142C40 158 -40 158 -94 142Z', '#8a5a44', { line: 5 });
+      shape(c, oval(0, 142, 15, 13), '#ffd97a', { line: 4 });
+    }
+    if (job === 'muffin') at(c, -74, -92, -0.45 + Math.sin(t * 1.6) * 0.05, 1, () => {
+      shape(c, 'M0 0C-30 -44 -74 -36 -70 0C-74 36 -30 44 0 0Z', '#fff4e6'); shape(c, 'M0 0C30 -44 74 -36 70 0C74 36 30 44 0 0Z', '#fff4e6');
+      shape(c, oval(0, 0, 17, 19), '#ffd97a', { line: 5 });
+    });
+  }
+
+  function smoke(c, t, x, y, color) {
+    for (let i = 0; i < 3; i++) {
+      const k = (t * 0.25 + i / 3) % 1;
+      c.globalAlpha = Math.sin(k * Math.PI) * 0.75;
+      c.fillStyle = color;
+      c.fill(oval(x + Math.sin(i * 2.4) * 16 + k * 14, y - k * 110, 12 + k * 22));
+    }
+    c.globalAlpha = 1;
+  }
+
   function spaceCrew(c, w, h, t) {
     sky(c, w, h, t, '#2b2a6b', '#0a0922');
     const { x, y, s } = stage(w, h);
@@ -1010,109 +1089,174 @@ var LunaScenes = (() => {
     if (spot && w > h * 0.8) p.x = w * 0.92;
     at(c, p.x, p.y + Math.sin(t * 0.4) * 6, -0.3, s, () => ringed(c));
     at(c, x, y - 80 * s, 0, s, () => {
-      at(c, -216, 70 + Math.sin(t * 0.8 + 1) * 14, -0.2 + Math.sin(t * 0.6) * 0.05, 0.8, () => buddy(c, t, 'mint', { left: 2.4 + Math.sin(t * 2.4) * 0.25, right: 0.9, look: 8, blinkEvery: 3.9 }));
-      at(c, 216, 70 + Math.sin(t * 0.8 + 3) * 14, 0.2 + Math.sin(t * 0.6 + 2) * 0.05, 0.8, () => buddy(c, t, 'sunny', { left: 0.9, right: 2.4 + Math.sin(t * 2.4 + 2) * 0.25, look: -8, blinkEvery: 4.5 }));
-      at(c, 0, Math.sin(t * 0.8) * 14, Math.sin(t * 0.5) * 0.04, 1, () => buddy(c, t, 'coral', { left: 0.8, right: 0.8 }));
+      const drift = (i) => Math.sin(t * 0.8 + i) * 12;
+      at(c, -308, 80 + drift(4), -0.16, 0.6, () => inventor(c, t, { look: 8, left: 2.2, right: 0.6, blinkEvery: 3.9 }));
+      at(c, 308, 80 + drift(5), 0.16, 0.6, () => gardener(c, t, { look: -8, left: 0.6, right: 2.3 + Math.sin(t * 2.4) * 0.2 }));
+      at(c, -180, 50 + drift(1), -0.08, 0.78, () => doctor(c, t, { left: 2.4 + Math.sin(t * 2.4 + 1) * 0.2, right: 0.5, look: 6, blinkEvery: 4.5 }));
+      at(c, 180, 50 + drift(3), 0.08, 0.78, () => chef(c, t, { left: 0.5, right: 1.4, look: -6 }));
+      at(c, 0, drift(0), Math.sin(t * 0.5) * 0.03, 1, () => captain(c, t, { left: 1.0, right: 1.0, blinkEvery: 3.9 }));
+      at(c, 104, 206 + drift(2), 0.1, 0.5, () => muffin(c, t, { left: 0.8, right: 2.5, look: 6 }));
     });
   }
 
-  function whosSus(c, w, h, t) {
+  // Muffin looks sweet, but the torch shows a very different shadow.
+  function blackout(c, w, h, t) {
     const { x, y, s } = stage(w, h);
     const floor = y + 90 * s;
-    cabin(c, w, h, t, floor, ['#4a4f8f', '#3e427c', '#8b90c9', '#777cb6']);
+    cabin(c, w, h, t, floor, ['#1e2350', '#181c42', '#2a2f62', '#222754']);
     at(c, x, y - 70 * s, 0, s, () => {
-      c.fillStyle = 'rgba(30,25,70,.3)';
-      c.fill(oval(-140, 216, 130, 22)); c.fill(oval(150, 216, 150, 22));
-      // the sneaky one has a monster tail
-      const sway = Math.sin(t * 1.5) * 16;
-      const tail = `M196 160C290 190 330 110 ${290 + sway} 40`;
-      stroke(c, tail, 40); stroke(c, tail, 28, '#7d5bd0');
-      at(c, 290 + sway, 30, 0.2 + sway * 0.012, 1, () => shape(c, 'M-34 12L0 -48L34 12Q0 26 -34 12Z', '#ff8fb4'));
-      at(c, 150, 0, Math.sin(t * 0.7) * 0.03, 1, () => buddy(c, t, 'grape', { eyes: 'sly', mouth: 'fangs', look: -12, left: 0.2, right: 0.3 }));
-      at(c, -140 + Math.sin(t * 12) * 1.5, 14, -0.05, 0.94, () => {
-        buddy(c, t, 'sky', { mouth: 'worry', look: 18, left: 1.0, right: 1.0, blinkEvery: 3.9 });
-        const k = (t * 0.5) % 1;
-        c.globalAlpha = Math.sin(k * Math.PI);
-        at(c, -112, -80 + k * 50, 0.2, 1, () => shape(c, 'M0 -26C16 -4 18 16 0 18C-18 16 -16 -4 0 -26Z', '#bfe9ff', { line: 5 }));
-        c.globalAlpha = 1;
+      c.fillStyle = '#f7e3a0';
+      c.fill(oval(130, -40, 285, 270));
+      c.fillStyle = '#fff0c2';
+      c.fill(oval(130, -40, 236, 222));
+      // fluffy shadow monster
+      const grow = 1 + Math.sin(t * 0.9) * 0.03;
+      at(c, 146, -4, Math.sin(t * 0.6) * 0.03, grow, () => {
+        c.fillStyle = '#3a2768';
+        for (const side of [-1, 1]) { c.fill(oval(side * 112, -208, 44, 62, side * 0.5)); c.fill(oval(side * 176, 20, 58, 40, side * -0.7)); }
+        for (let i = 0; i < 18; i++) c.fill(oval(Math.cos(i * TAU / 18) * 138, -60 + Math.sin(i * TAU / 18) * 142, 42));
+        c.fill(oval(0, -60, 150, 156)); c.fill(oval(0, 90, 130, 80));
+        const shut = blink(t, 3.9);
+        for (const [ex, ey, r] of [[-74, -150, 27], [74, -150, 27], [0, -186, 16]]) {
+          c.fillStyle = '#b6ff8a'; c.fill(oval(ex, ey, r, r * (1 - shut * 0.9)));
+          c.fillStyle = '#3a2768'; c.fill(oval(ex, ey, r * 0.32, r * 0.7 * (1 - shut)));
+        }
       });
-      at(c, -146, -236 + Math.sin(t * 1.4) * 6, 0.05, 1, () => {
-        shape(c, 'M-60 -50H60C84 -50 84 34 60 34H16L0 60L-16 34H-60C-84 34 -84 -50 -60 -50Z', '#fff');
-        stroke(c, 'M-15 -24C-12 -44 20 -40 14 -20C10 -10 0 -10 0 4', 8); c.fillStyle = INK; c.fill(oval(0, 19, 6));
+      // the torch beam
+      c.fillStyle = 'rgba(255,240,180,.22)';
+      c.fill(new Path2D('M-112 96L110 -290C330 -250 420 -60 330 150Z'));
+      c.fillStyle = 'rgba(8,8,30,.45)'; c.fill(oval(-210, 212, 120, 20)); c.fill(oval(140, 212, 120, 20));
+      at(c, 140, 26, Math.sin(t * 1.1) * 0.03, 0.88, () => {
+        muffin(c, t, { look: -10, left: 1.5, right: 0.4 });
+        at(c, -176, 74, -0.1, 1, () => { stroke(c, 'M0 0V70', 9); shape(c, oval(0, -26, 34), '#ff8a7a'); stroke(c, 'M0 -26C-14 -40 18 -46 18 -24C18 0 -24 0 -22 -28', 5, '#fff'); });
+      });
+      at(c, -210 + Math.sin(t * 12) * 1.5, 16, -0.05, 0.88, () => {
+        captain(c, t, { look: 18, mouth: 'worry', left: 0.8, right: 1.6, blinkEvery: 4.5 });
+        at(c, 150, 82, -0.35, 1, () => { shape(c, 'M-34 -15H24V15H-34Z', '#7d8fb3', { line: 5 }); shape(c, 'M24 -26H48V26H24Z', '#ffd97a', { line: 5 }); });
       });
     });
   }
 
-  function ventPeek(c, w, h, t) {
+  function gardenDome(c, w, h, t) {
+    sky(c, w, h, t, '#2a3f7d', '#0a1030');
     const { x, y, s } = stage(w, h);
-    const floor = y - 90 * s;
-    cabin(c, w, h, t, floor, ['#3f7f86', '#356d74', '#9fd0cb', '#86bbb6']);
-    at(c, x, y + 60 * s, 0, s * 1.15, () => {
-      // the lid leans open behind the hole
-      shape(c, 'M-150 -20C-190 -150 -90 -220 0 -220C90 -220 190 -150 150 -20Z', '#7d8fb3', { inside: [['M60 -230C130 -150 110 -60 60 0H200V-230Z', '#64769b']] });
-      for (let i = 0; i < 4; i++) stroke(c, `M${-104 + i * 8} ${-150 + i * 34}H${104 - i * 8}`, 8);
-      shape(c, oval(0, 20, 210, 78), '#dfe6f5', { inside: [['M-220 30C-100 100 100 100 220 30V120H-220Z', '#b3bfdc']] });
-      shape(c, oval(0, 14, 166, 54), '#1d2240');
-      // everything below the front rim is hidden
-      c.save();
-      const hole = new Path2D('M-400 -600H400V14H166');
-      hole.ellipse(0, 14, 166, 54, 0, 0, Math.PI);
-      hole.lineTo(-400, 14); hole.closePath();
-      c.clip(hole);
-      at(c, 0, -66 + Math.sin(t * 0.8) * 16, Math.sin(t * 0.5) * 0.05, 1, () => buddy(c, t, 'coral', { look: Math.sin(t * 0.8) * 16, mouth: 'oh', left: 2.6, right: 2.6, legs: false }));
+    const p = far(w, h);
+    if (spot && w > h * 0.8) p.x = w * 0.92;
+    at(c, p.x, p.y + Math.sin(t * 0.4) * 6, -0.15, s, () => smallPlanet(c, t));
+    at(c, x, y - 60 * s + Math.sin(t * 0.7) * 8 * s, 0, s, () => {
+      const dome = new Path2D('M-340 200C-370 -110 -200 -290 0 -290C200 -290 370 -110 340 200Z');
+      c.fillStyle = '#5fb7a3'; c.fill(dome);
+      c.save(); c.clip(dome);
+      c.fillStyle = '#7fd0b6'; c.fill(oval(-60, -120, 300, 230));
       c.restore();
-      stroke(c, 'M-166 14A166 54 0 0 0 166 14');
-      for (const side of [-1, 1]) shape(c, oval(side * 118, 50, 32, 24), '#fff4e6');
-      for (const [bx, by] of [[-188, 22], [188, 22], [0, 88]]) shape(c, oval(bx, by, 7, 5), '#7d8fb3', { line: 4 });
+      // giant happy plant
+      const lean = Math.sin(t * 0.9) * 10;
+      const stem = `M150 190C130 90 190 20 ${150 + lean} -70`;
+      stroke(c, stem, 34); stroke(c, stem, 21, '#5fb878');
+      shape(c, 'M150 120C190 60 270 70 290 106C250 146 190 150 150 120Z', '#8edc9a');
+      shape(c, 'M158 70C110 30 62 50 54 76C84 104 130 104 158 70Z', '#8edc9a');
+      at(c, 150 + lean, -112, lean * 0.012, 1, () => {
+        for (let i = 0; i < 10; i++) at(c, 0, 0, i * TAU / 10, 1, () => shape(c, oval(0, -82, 28, 44), i % 2 ? '#ffb86b' : '#ffd66b'));
+        shape(c, oval(0, 0, 66), '#a8684a', { inside: [['M-70 24C-10 50 40 30 60 -30V80H-70Z', '#8a5038']] });
+        const shut = blink(t, 3.9);
+        for (const side of [-1, 1]) { c.fillStyle = INK; c.fill(oval(side * 24, -8, 9, 13 * (1 - shut) + 1)); c.fillStyle = 'rgba(255,130,130,.6)'; c.fill(oval(side * 40, 12, 10, 7)); }
+        stroke(c, 'M-14 14q14 16 28 0', 5);
+      });
+      shape(c, 'M-344 180C-200 150 200 150 344 180V232C200 262 -200 262 -344 232Z', '#8a5a44', { inside: [['M-350 214C-150 250 150 250 350 214V270H-350Z', '#6b4334']] });
+      for (const [fx, color] of [[-290, '#ff9fd0'], [-40, '#ff8a7a'], [40, '#b79bff'], [286, '#ff9fd0']]) { stroke(c, `M${fx} 176v-26`, 7); shape(c, oval(fx, 138, 16), color, { line: 5 }); c.fillStyle = '#fff4e6'; c.fill(oval(fx, 138, 5)); }
+      at(c, -150, 0, 0.03, 0.88, () => {
+        gardener(c, t, { look: 18, left: 0.4, right: 1.5 + Math.sin(t * 1.4) * 0.08 });
+        at(c, 178, 62, 0.35 + Math.sin(t * 1.4) * 0.08, 1, () => {
+          stroke(c, 'M-34 -20C-80 -40 -80 44 -34 30', 12);
+          shape(c, 'M32 10L92 -30L102 -14L36 40Z', '#4c93d9'); shape(c, 'M-40 -34H40V44H-40Z', '#7cc4ff', { inside: [['M14 -40H50V50H14Z', '#4c93d9']] });
+        });
+      });
+      for (let i = 0; i < 5; i++) {
+        const k = (t * 0.75 + i / 5) % 1;
+        c.globalAlpha = 1 - k * 0.6; c.fillStyle = '#a8ecff';
+        c.fill(oval(92 + k * 28 + (i % 3) * 9, 58 + k * 96, 6, 9));
+      }
+      c.globalAlpha = 1;
+      stroke(c, dome, 7, '#d8f6ff');
+      stroke(c, 'M-282 -20C-268 -120 -210 -200 -140 -236', 16, 'rgba(255,255,255,.7)');
+      shape(c, 'M-364 196H364C380 196 380 236 364 236H-364C-380 236 -380 196 -364 196Z', '#dfe6f5', { inside: [['M-380 218H380V250H-380Z', '#b3bfdc']] });
     });
   }
 
-  function wireFixer(c, w, h, t) {
+  function robotTrouble(c, w, h, t) {
     const { x, y, s } = stage(w, h);
     const floor = y + 90 * s;
     cabin(c, w, h, t, floor, ['#7a4f86', '#6a4376', '#d3a6cf', '#bd8fba']);
     at(c, x, y - 70 * s, 0, s, () => {
-      c.fillStyle = 'rgba(50,20,60,.28)'; c.fill(oval(-110, 216, 130, 22));
-      shape(c, 'M40 -170H290C304 -170 310 -164 310 -150V130C310 144 304 150 290 150H40C26 150 20 144 20 130V-150C20 -164 26 -170 40 -170Z', '#dfe6f5', { inside: [['M270 -180H320V160H20V124H270Z', '#b3bfdc']] });
-      shape(c, 'M48 -142H264V116H48Z', '#2a2f55');
-      ['#ff7a7a', '#ffd66b', '#7fdcc0', '#7cc4ff'].forEach((color, i) => {
-        const a = -108 + i * 62, b = -108 + [1, 0, 3, 2][i] * 62;
-        const d = i === 3 ? `M50 ${a}C90 ${a} 84 ${a - 20} 112 ${a - 6}` : `M50 ${a}C150 ${a} 160 ${b} 262 ${b}`;
-        stroke(c, d, 24); stroke(c, d, 13, color);
-        if (i === 3) { stroke(c, `M262 ${b}H214`, 24); stroke(c, `M262 ${b}H214`, 13, color); }
+      c.fillStyle = 'rgba(50,20,60,.28)'; c.fill(oval(-140, 214, 125, 22)); c.fill(oval(160, 214, 150, 24));
+      const shake = Math.sin(t * 12) * 2, boing = Math.sin(t * 2.4) * 12;
+      at(c, 160 + shake, 0, 0, 1, () => {
+        for (const side of [-1, 1]) shape(c, `M${side * 50 - 30} 168H${side * 50 + 30}V210H${side * 50 - 30}Z`, '#64769b');
+        shape(c, 'M-96 56C-96 40 -84 34 -70 34H70C84 34 96 40 96 56V160C96 176 84 182 70 182H-70C-84 182 -96 176 -96 160Z', '#8fd0d8', { inside: [['M50 20H120V200H-100V150C-20 160 50 140 50 20Z', '#6aabb8']] });
+        shape(c, 'M-46 70H46V140H-46Z', '#2a2f55', { line: 5 });
+        stroke(c, 'M-34 106H-14L-4 84L10 128L20 106H34', 6, '#b6ff8a');
+        // the head has popped up on a spring
+        stroke(c, `M0 34L-24 ${20 + boing * 0.2}L24 ${4 + boing * 0.4}L-24 ${-12 + boing * 0.6}L24 ${-28 + boing * 0.8}L0 ${-44 + boing}`, 9);
+        at(c, 0, -104 + boing, 0.16 + boing * 0.006, 1, () => {
+          stroke(c, 'M0 -60V-88', 8); shape(c, oval(0, -98, 14), '#ff8a7a', { line: 5 });
+          shape(c, 'M-86 -40C-86 -56 -76 -62 -64 -62H64C76 -62 86 -56 86 -40V40C86 56 76 62 64 62H-64C-76 62 -86 56 -86 40Z', '#dfe6f5', { inside: [['M50 -70H100V70H-90V44C0 50 50 20 50 -70Z', '#b3bfdc']] });
+          shape(c, oval(-36, -8, 25), '#fff', { line: 5 }); c.fillStyle = INK; c.fill(oval(-36 + Math.sin(t * 2.4) * 8, -8, 10));
+          stroke(c, 'M20 -24L52 8M52 -24L20 8', 8);
+          stroke(c, 'M-28 36l12 -8l14 10l14 -10l14 8', 6);
+        });
+        stroke(c, 'M-94 72C-130 80 -128 118 -118 134', 22); stroke(c, 'M-94 72C-130 80 -128 118 -118 134', 11, '#64769b');
+        stroke(c, 'M94 78C108 74 112 86 122 82', 9, '#ff8a7a');
       });
-      // sparks jump from the loose wire
-      for (let i = 0; i < 4; i++) {
-        const k = (t * 0.75 + i / 4) % 1;
-        c.globalAlpha = 1 - k;
-        at(c, 126 + Math.cos(i * 1.9) * k * 62, 66 + Math.sin(i * 1.9) * k * 56, i, 1 - k * 0.4, () => shape(c, starPath(17, 0.4), '#ffe88a', { line: 3.5 }));
-      }
-      c.globalAlpha = 1;
-      at(c, -110, 0, 0.03 + Math.sin(t * 0.7) * 0.02, 1, () => buddy(c, t, 'sunny', { look: 20, mouth: 'smile', left: 0.4, right: 1.75 + Math.sin(t * 3.1) * 0.1 }));
+      // one arm fell off
+      stroke(c, 'M262 204L310 186', 24); stroke(c, 'M262 204L310 186', 12, '#64769b');
+      shape(c, 'M306 170C330 160 346 176 338 190L322 184L326 204C308 208 298 188 306 170Z', '#dfe6f5', { line: 5 });
+      for (const [bx, by] of [[30, 226], [70, 204], [236, 232]]) { shape(c, oval(bx, by, 12, 9), '#ffd97a', { line: 4 }); c.fillStyle = INK; c.fill(oval(bx, by, 4, 3)); }
+      smoke(c, t, 206, -170, '#e9dcf2');
+      at(c, -140, 0, 0.02, 1, () => {
+        inventor(c, t, { look: 18, mouth: 'oh', left: 2.5 + Math.sin(t * 2.4) * 0.15, right: 0.9 });
+        at(c, 156, 128, 0.6, 1, () => shape(c, 'M-12 -6V-52C-34 -66 -34 -92 -16 -102V-78H16V-102C34 -92 34 -66 12 -52V-6Z', '#dfe6f5', { line: 5 }));
+      });
     });
   }
 
-  function crewMeeting(c, w, h, t) {
+  function kitchenDisaster(c, w, h, t) {
     const { x, y, s } = stage(w, h);
-    const floor = y - 20 * s;
-    cabin(c, w, h, t, floor, ['#35608f', '#2c527c', '#8fb7dd', '#79a3cb']);
-    at(c, x, y - 60 * s, 0, s, () => {
-      at(c, -216, 24, -0.06, 0.8, () => buddy(c, t, 'bubblegum', { look: 18, left: 0.4, right: 1.9 + Math.sin(t * 1.6) * 0.12, mouth: 'oh', legs: false }));
-      at(c, 216, 24, 0.06, 0.8, () => buddy(c, t, 'mint', { look: -18, left: 0.5, right: 0.4, mouth: 'worry', blinkEvery: 3.9, legs: false }));
-      at(c, 0, -20 + Math.max(0, Math.sin(t * 2.4)) * -10, 0, 1, () => buddy(c, t, 'grape', { left: 2.6 + Math.sin(t * 2.4) * 0.15, right: 2.6 - Math.sin(t * 2.4) * 0.15, mouth: 'oh', legs: false }));
-      shape(c, 'M-70 180H70L100 330H-100Z', '#7d8fb3', { inside: [['M20 170H120V340H50Z', '#64769b']] });
-      shape(c, 'M-350 160C-350 60 350 60 350 160V184C350 290 -350 290 -350 184Z', '#b3bfdc');
-      shape(c, oval(0, 160, 350, 78), '#eef2fb', { inside: [['M-360 180C-160 250 160 250 360 160V260H-360Z', '#d3dcf0']] });
-      // the big button
-      const press = Math.max(0, Math.sin(t * 1.2)) * 7;
-      shape(c, oval(0, 172, 92, 32), '#ffd66b');
-      shape(c, `M-58 ${140 + press}V166C-58 192 58 192 58 166V${140 + press}Z`, '#c93f4f');
-      shape(c, oval(0, 140 + press, 58, 22), '#ff6b75');
-      stroke(c, `M-32 ${134 + press}Q-16 ${126 + press} 4 ${127 + press}`, 7, 'rgba(255,255,255,.8)');
-      for (const [cx, color] of [[-210, '#ff8a7a'], [206, '#7fdcc0']]) {
-        shape(c, `M${cx - 24} 128H${cx + 24}L${cx + 18} 176H${cx - 18}Z`, color, { line: 5 });
-        stroke(c, `M${cx + 24} 138q24 8 -4 24`, 5);
+    const floor = y + 90 * s;
+    cabin(c, w, h, t, floor, ['#ffcf9e', '#f5bb84', '#e39a7c', '#d18668']);
+    at(c, x, y - 70 * s, 0, s, () => {
+      c.fillStyle = 'rgba(120,50,40,.25)'; c.fill(oval(-150, 214, 125, 22)); c.fill(oval(150, 214, 170, 22));
+      c.fillStyle = '#fff'; // spilled flour
+      for (const [fx, fy, r] of [[-20, 214, 52], [30, 226, 34], [-66, 230, 26], [-292, 226, 30]]) c.fill(oval(fx, fy, r, r * 0.34));
+      // table with a very wobbly cake
+      for (const lx of [40, 256]) shape(c, `M${lx - 14} 118H${lx + 14}V208H${lx - 14}Z`, '#a8684a');
+      shape(c, 'M4 96H296C308 96 308 126 296 126H4C-8 126 -8 96 4 96Z', '#c98560');
+      const lean = 0.07 + Math.sin(t * 1.6) * 0.06;
+      at(c, 150, 96, 0, 1, () => {
+        const tier = (rw, rh, cake, cakeDark, icing) => {
+          shape(c, `M${-rw} ${-rh}H${rw}V0C${rw * 0.5} 12 ${-rw * 0.5} 12 ${-rw} 0Z`, cake, { inside: [[`M${rw * 0.45} ${-rh - 10}H${rw + 10}V20H${rw * 0.45}Z`, cakeDark]] });
+          shape(c, `M${-rw - 6} ${-rh}C${-rw - 6} ${-rh - 22} ${rw + 6} ${-rh - 22} ${rw + 6} ${-rh}C${rw + 6} ${-rh + 30} ${rw * 0.6} ${-rh + 30} ${rw * 0.55} ${-rh + 12}C${rw * 0.5} ${-rh + 40} ${rw * 0.1} ${-rh + 40} ${rw * 0.05} ${-rh + 14}C0 ${-rh + 34} ${-rw * 0.4} ${-rh + 34} ${-rw * 0.45} ${-rh + 12}C${-rw * 0.5} ${-rh + 42} ${-rw - 6} ${-rh + 36} ${-rw - 6} ${-rh}Z`, icing);
+        };
+        at(c, 0, 0, lean * 0.3, 1, () => {
+          tier(112, 74, '#e8b377', '#c98d52', '#ff9fd0');
+          at(c, 4, -80, lean, 1, () => {
+            tier(82, 66, '#fff4e6', '#e3c9c4', '#8fe3cf');
+            at(c, 6, -72, lean * 1.6, 1, () => {
+              tier(54, 56, '#e8b377', '#c98d52', '#ffe07a');
+              at(c, 4, -76, lean * 2, 1, () => { shape(c, 'M0 22C-34 2 -28 -28 0 -22C28 -28 34 2 0 22Z', '#ff6b75'); shape(c, 'M-16 -22L0 -38L16 -22Z', '#5fb878', { line: 5 }); });
+            });
+          });
+        });
+      });
+      at(c, -150, 0, -0.03 + Math.sin(t * 1.6) * 0.03, 1, () => {
+        chef(c, t, { look: 18, mouth: 'oh', left: 2.4 + Math.sin(t * 3.1) * 0.15, right: 1.5 });
+        at(c, -178, -44, -0.5, 1, () => { stroke(c, 'M0 40V-14', 10); shape(c, oval(0, -36, 24, 32), '#c98560', { line: 5 }); });
+      });
+      for (let i = 0; i < 6; i++) {
+        c.globalAlpha = 0.5 + 0.4 * Math.sin(t * 1.2 + i * 1.7);
+        c.fillStyle = '#fff';
+        c.fill(oval(-280 + i * 74, -130 + ((i * 53) % 120) + Math.sin(t * 0.8 + i) * 14, 7 + (i % 3) * 3));
       }
+      c.globalAlpha = 1;
     });
   }
 
@@ -1122,7 +1266,6 @@ var LunaScenes = (() => {
     const p = far(w, h);
     at(c, p.x, p.y + Math.sin(t * 0.4) * 6, -0.15, s * 1.1, () => smallPlanet(c, t));
     at(c, x, y + Math.sin(t * 1.1) * 12 * s, -0.12 + Math.sin(t * 0.7) * 0.04, s, () => {
-      // puffs of smoke behind the flame
       for (let i = 0; i < 4; i++) {
         const k = (t * 0.5 + i / 4) % 1;
         c.globalAlpha = (1 - k) * 0.8;
@@ -1133,36 +1276,52 @@ var LunaScenes = (() => {
       shape(c, `M-220 44C-280 40 -300 70 ${-350 - flame} 92C-300 112 -280 142 -220 138Z`, '#ff9a4d');
       shape(c, `M-220 66C-256 66 -270 80 ${-292 - flame * 0.6} 92C-270 104 -256 118 -220 116Z`, '#ffe07a', { line: 0 });
       shape(c, 'M-150 30L-236 -50C-250 -60 -262 -40 -254 -20L-214 60Z', '#ff8a7a');
-      at(c, -10, -100, 0.1 + Math.sin(t * 1.1) * 0.03, 0.95, () => buddy(c, t, 'sky', { left: 2.5 + Math.sin(t * 2.4) * 0.25, right: 1.0, look: 14, legs: false }));
+      const flap = Math.sin(t * 3.1) * 14;
+      shape(c, `M-20 -40C-110 -60 -160 ${-20 + flap} -236 ${-60 + flap}C-226 ${0 + flap} -190 ${40 + flap} -60 40Z`, '#ff6b75', { inside: [[`M-240 ${-20 + flap}C-150 ${30 + flap} -100 0 -10 0V60H-240Z`, '#c93f4f']] });
+      at(c, -10, -100, 0.1 + Math.sin(t * 1.1) * 0.03, 0.95, () => captain(c, t, { left: 1.0, right: 2.1 + Math.sin(t * 2.4) * 0.15, look: 14, legs: false }));
       shape(c, 'M-226 30C-120 4 110 -2 200 34C260 56 300 78 316 92C300 108 260 130 200 150C110 184 -120 180 -226 154Z', '#fff4e6', {
         inside: [['M-240 120C-60 150 180 130 330 80V200H-240Z', '#e3c9c4'], ['M190 0H340V200H190C216 130 216 70 190 0Z', '#ff8a7a']],
       });
       shape(c, oval(110, 92, 36), '#7cc4ff', { inside: [['M60 104C100 130 140 110 150 70V150H60Z', '#4c93d9']] });
       shape(c, 'M-190 110L-256 196C-262 212 -240 220 -222 214L-90 150Z', '#ff8a7a');
-      shape(c, oval(-12, 60, 40, 28), '#7cc4ff');
     });
   }
 
-  function bobaBreak(c, w, h, t) {
-    sky(c, w, h, t, '#1f5a63', '#06181f');
+  function moonCamp(c, w, h, t) {
+    sky(c, w, h, t, '#26356e', '#080c22');
     const { x, y, s } = stage(w, h);
     const p = far(w, h);
-    // loose pearls float around
-    [[p.x, p.y, 1.3], [p.x + 90 * s, p.y + 70 * s, 0.8], [p.x - 70 * s, p.y + 90 * s, 0.6]].forEach(([bx, by, k], i) => at(c, bx, by + Math.sin(t * 0.6 + i * 2) * 10 * s, 0, s * k, () => {
-      shape(c, oval(0, 0, 40), '#7a4a3a', { inside: [['M-50 14C-10 40 30 20 40 -20V50H-50Z', '#5a3228']] });
-      stroke(c, 'M-20 -12Q-14 -24 -2 -26', 7, 'rgba(255,255,255,.75)');
-    }));
-    at(c, x, y - 70 * s + Math.sin(t * 0.8) * 14 * s, Math.sin(t * 0.5) * 0.05, s, () => {
-      at(c, -86, 0, -0.06, 1, () => buddy(c, t, 'bubblegum', { look: 14, left: 0.5, right: 0.9 }));
-      at(c, 120, 60, 0.1, 1, () => {
-        stroke(c, 'M20 -60L56 -220', 34); stroke(c, 'M20 -60L56 -220', 22, '#7fdcc0');
-        shape(c, 'M-96 -70H96L70 150C68 166 -68 166 -70 150Z', '#f3cfa6', { inside: [['M50 -80C60 20 40 110 10 170H110V-80Z', '#dfb083'], ['M-100 -80H100V-46H-100Z', '#fff4e6']] });
-        for (const [i, bx, by] of [[0, -44, 130], [1, -14, 136], [2, 18, 134], [3, 46, 126], [4, -30, 104], [5, 4, 106], [6, 34, 100]]) shape(c, oval(bx, by + Math.sin(t * 1.4 + i) * 3, 14), '#5a3228', { line: 0 });
-        shape(c, 'M-108 -92H108C116 -92 116 -62 108 -62H-108C-116 -62 -116 -92 -108 -92Z', '#fff');
-        for (const side of [-1, 1]) { c.fillStyle = INK; c.fill(oval(side * 28 - 4, 20, 8, 11)); c.fillStyle = 'rgba(255,100,130,.5)'; c.fill(oval(side * 48 - 4, 40, 11, 7)); }
-        stroke(c, 'M-14 34q10 12 20 0', 5);
+    if (spot && w > h * 0.8) p.x = w * 0.92;
+    at(c, p.x, p.y + Math.sin(t * 0.4) * 6, -0.3, s, () => ringed(c));
+    const ground = y + 60 * s;
+    const hill = new Path2D(`M0 ${ground + 30 * s}Q${x} ${ground - 60 * s} ${w} ${ground + 30 * s}V${h}H0Z`);
+    c.fillStyle = '#c9cfe8'; c.fill(hill); stroke(c, `M0 ${ground + 30 * s}Q${x} ${ground - 60 * s} ${w} ${ground + 30 * s}`, 6 * s);
+    c.fillStyle = '#aab2d4';
+    for (const [dx, dy, r] of [[-420, 150, 60], [330, 190, 74], [-150, 250, 50], [120, 330, 90], [-520, 330, 80], [560, 120, 46]]) c.fill(oval(x + dx * s, y + dy * s, r * s, r * 0.32 * s));
+    at(c, x, y - 60 * s, 0, s, () => {
+      shape(c, 'M-20 -170L-236 178H196Z', '#ff9a7a', { inside: [['M-20 -170L196 178H90Z', '#d9705a'], ['M-20 -170L-150 178H-184L-30 -170Z', '#ffd6a8']] });
+      shape(c, 'M-20 -80L-84 178H44Z', '#4a2a4a');
+      stroke(c, 'M-20 -170V-206', 7); shape(c, 'M-20 -206L34 -190L-20 -172Z', '#ffe07a', { line: 5 });
+      c.fillStyle = 'rgba(255,200,110,.28)'; c.fill(oval(0, 160, 210, 110));
+      at(c, -190, 36, -0.02, 0.86, () => doctor(c, t, { look: 16, left: 0.4, right: 1.35, blinkEvery: 3.9 }));
+      at(c, 196, 36, 0.02, 0.86, () => muffin(c, t, { look: -16, left: 1.35, right: 0.4 }));
+      // campfire and marshmallows
+      stroke(c, 'M-52 208L52 186M-52 186L52 208', 26); stroke(c, 'M-52 208L52 186M-52 186L52 208', 15, '#a8684a');
+      const f = Math.sin(t * 7) * 8;
+      shape(c, `M0 194C-62 190 -50 130 -22 116C-20 134 -8 130 ${f * 0.5} ${74 + f}C10 106 26 118 28 104C58 136 60 190 0 194Z`, '#ff9a4d');
+      shape(c, `M0 190C-32 188 -26 154 -8 ${142 - f}C2 152 28 160 0 190Z`, '#ffe07a', { line: 0 });
+      const turn = Math.sin(t * 1.4) * 5;
+      for (const side of [-1, 1]) {
+        stroke(c, `M${side * 104} 104L${side * 34} ${76 + turn * side}`, 7);
+        at(c, side * 34, 76 + turn * side, side * 0.4, 1, () => shape(c, 'M-20 -17H20C26 -17 26 17 20 17H-20C-26 17 -26 -17 -20 -17Z', '#fff', { line: 5, inside: [['M-30 6H30V20H-30Z', '#e8b377']] }));
+      }
+      // Muffin's shadow is still a little suspicious
+      at(c, 300, 214, 0, 1, () => {
+        c.fillStyle = '#6a659c';
+        for (const [sx, sy, rx, ry] of [[0, 0, 86, 24], [-60, -12, 24, 14], [-26, -18, 26, 14], [14, -20, 26, 14], [54, -14, 26, 14], [-34, -34, 11, 14], [34, -36, 11, 14]]) c.fill(oval(sx, sy, rx, ry));
+        c.fillStyle = '#b6ff8a'; const shut = blink(t, 3.9);
+        for (const side of [-1, 1]) c.fill(oval(side * 20, -10, 8, 8 * (1 - shut) + 0.5));
       });
-      shape(c, oval(34, 116, 34, 27), '#fff4e6');
     });
   }
 
@@ -1180,13 +1339,13 @@ var LunaScenes = (() => {
     { id: 'cozy-desk', name: 'Cozy Desk', draw: cozyDesk, light: true, google: { x: 0.50, y: 0.10, zoom: 1.9 } },
     { id: 'sea-dragon', name: 'Sea Dragon', draw: seaDragon, light: true, google: { x: 0.50, y: 0.43, zoom: 1.9 } },
     { id: 'frog-pond', name: 'Frog Pond', draw: frogPond, light: true, google: { x: 0.50, y: 0.31, zoom: 1.6 } },
-    { id: 'space-crew', name: 'Space Crew', draw: spaceCrew, google: { x: 0.50, y: 0.36, zoom: 1.45 } },
-    { id: 'whos-sus', name: "Who's Sus?", draw: whosSus, google: { x: 0.50, y: 0.35, zoom: 1.5 } },
-    { id: 'vent-peek', name: 'Vent Peek', draw: ventPeek, google: { x: 0.50, y: 0.27, zoom: 1.6 } },
-    { id: 'wire-fixer', name: 'Wire Fixer', draw: wireFixer, google: { x: 0.50, y: 0.35, zoom: 1.5 } },
-    { id: 'crew-meeting', name: 'Crew Meeting', draw: crewMeeting, google: { x: 0.50, y: 0.35, zoom: 1.5 } },
-    { id: 'rocket-ride', name: 'Rocket Ride', draw: rocketRide, google: { x: 0.50, y: 0.38, zoom: 1.6 } },
-    { id: 'boba-break', name: 'Boba Break', draw: bobaBreak, google: { x: 0.50, y: 0.35, zoom: 1.6 } },
+    { id: 'space-crew', name: 'Space Crew', draw: spaceCrew, google: { x: 0.50, y: 0.36, zoom: 1.35 } },
+    { id: 'blackout', name: 'Blackout', draw: blackout, google: { x: 0.50, y: 0.36, zoom: 1.45 } },
+    { id: 'garden-dome', name: 'Garden Dome', draw: gardenDome, google: { x: 0.50, y: 0.36, zoom: 1.45 } },
+    { id: 'robot-trouble', name: 'Robot Trouble', draw: robotTrouble, google: { x: 0.50, y: 0.35, zoom: 1.5 } },
+    { id: 'kitchen-disaster', name: 'Kitchen Disaster', draw: kitchenDisaster, google: { x: 0.50, y: 0.36, zoom: 1.45 } },
+    { id: 'rocket-ride', name: 'Rocket Ride', draw: rocketRide, google: { x: 0.50, y: 0.39, zoom: 1.6 } },
+    { id: 'moon-camp', name: 'Moon Camp', draw: moonCamp, google: { x: 0.50, y: 0.32, zoom: 1.5 } },
   ];
 
   function draw(id, c, w, h, t) {

@@ -1,13 +1,13 @@
 // To add a background: draw it in scenes.js, run make-images.js and make-gifs.js, then add a line to a section here.
 const sections = [
   { name: 'Space Crew', backgrounds: [
-    { id: 'space-crew', name: 'Space Crew', about: 'Three little astronauts waving in space' },
-    { id: 'whos-sus', name: 'Who\'s Sus?', about: 'A worried blue astronaut beside a sneaky purple one with a monster tail' },
-    { id: 'vent-peek', name: 'Vent Peek', about: 'A little astronaut peeking out of a vent' },
-    { id: 'wire-fixer', name: 'Wire Fixer', about: 'A little astronaut fixing sparking wires' },
-    { id: 'crew-meeting', name: 'Crew Meeting', about: 'Three little astronauts around a table with a big red button' },
-    { id: 'rocket-ride', name: 'Rocket Ride', about: 'A little astronaut riding a rocket' },
-    { id: 'boba-break', name: 'Boba Break', about: 'A little astronaut hugging a giant boba tea' },
+    { id: 'space-crew', name: 'Space Crew', about: 'Six little aliens in space suits, each with their own job' },
+    { id: 'blackout', name: 'Blackout', about: 'A one-eyed alien captain shining a torch at sweet pink Muffin, whose shadow is a fluffy monster' },
+    { id: 'garden-dome', name: 'Garden Dome', about: 'A green alien watering a giant smiling sunflower in a glass dome in space' },
+    { id: 'robot-trouble', name: 'Robot Trouble', about: 'An orange alien inventor with a robot that is falling apart' },
+    { id: 'kitchen-disaster', name: 'Kitchen Disaster', about: 'A four-eyed alien chef beside a very wobbly cake' },
+    { id: 'rocket-ride', name: 'Rocket Ride', about: 'A one-eyed alien captain in a red cape riding a rocket' },
+    { id: 'moon-camp', name: 'Moon Camp', about: 'Two aliens toasting marshmallows by a tent on the moon' },
   ] },
   { name: 'Cats', backgrounds: [
     { id: 'cozy-desk', name: 'Cozy Desk', about: 'A black kitten on a notebook beside a cat mug and iced coffee' },
