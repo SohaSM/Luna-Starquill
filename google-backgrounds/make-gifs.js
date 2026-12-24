@@ -1,5 +1,5 @@
 // Draws every scene as a moving GIF, plus a small moving preview, for one device.
-// Run: node make-gifs.js computer (or phone, or tablet). Needs Playwright and ffmpeg.
+// Run: node make-gifs.js computer (or phone, or tablet). Add the word google for the bigger For Google versions. Needs Playwright and ffmpeg.
 // A GIF has to end exactly where it starts, so the scene speeds are rounded to fit the loop.
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('node:child_process');
@@ -9,7 +9,10 @@ const path = require('node:path');
 const SECONDS = 8, FPS = 12.5;
 // width, height, sharpness, preview width
 const shapes = { computer: [1280, 720, 1.5, 440], phone: [432, 936, 2.5, 260], tablet: [740, 740, 2.8, 340] };
-const [device, ...only] = process.argv.slice(2); // then optional scene ids
+const [device, ...rest] = process.argv.slice(2);
+const google = rest.includes('google');
+const only = rest.filter((word) => word !== 'google'); // optional scene ids
+const version = device + (google ? '-google' : '');
 if (!shapes[device]) throw new Error('Say which device: computer, phone or tablet');
 const [WIDTH, HEIGHT, SHARPNESS, PREVIEW] = shapes[device];
 
@@ -45,14 +48,14 @@ function loopScenes(code) {
     const page = await browser.newPage();
     await page.setContent(`<canvas width="${Math.round(WIDTH * SHARPNESS)}" height="${Math.round(HEIGHT * SHARPNESS)}"></canvas>`);
     await page.addScriptTag({ content: code });
-    await page.evaluate(([w, h, k]) => {
+    await page.evaluate(([w, h, k, google]) => {
       const canvas = document.querySelector('canvas'), c = canvas.getContext('2d');
       window.frame = (id, t, type = 'image/png') => {
         c.setTransform(k, 0, 0, k, 0, 0);
-        LunaScenes.list.find((s) => s.id === id).draw(c, w, h, t);
+        LunaScenes[google ? 'drawForGoogle' : 'draw'](id, c, w, h, t);
         return canvas.toDataURL(type).split(',')[1];
       };
-    }, [WIDTH, HEIGHT, SHARPNESS]);
+    }, [WIDTH, HEIGHT, SHARPNESS, google]);
     return page;
   };
   const first = await open();
@@ -68,16 +71,16 @@ function loopScenes(code) {
         for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 24) n++;
         return n;
       }, { id, end: SECONDS });
-      const out = path.join(__dirname, `gallery/images/${id}-${device}-moving.gif`);
+      const out = path.join(__dirname, `gallery/images/${id}-${version}-moving.gif`);
       const ffmpeg = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'png', '-framerate', FPS, '-i', '-', '-filter_complex',
         'split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle', '-loop', '0', out], { stdio: ['pipe', 'inherit', 'inherit'] });
       const done = new Promise((ok, fail) => ffmpeg.on('close', (n) => (n ? fail(new Error('ffmpeg failed on ' + id)) : ok())));
       for (let i = 0; i < SECONDS * FPS; i++) ffmpeg.stdin.write(Buffer.from(await page.evaluate(([id, t]) => frame(id, t), [id, i / FPS]), 'base64'));
       ffmpeg.stdin.end();
       await done;
-      const preview = path.join(__dirname, `gallery/previews/${id}-${device}-moving.webp`);
+      const preview = path.join(__dirname, `gallery/previews/${id}-${version}-moving.webp`);
       execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', out, '-vf', `scale=${PREVIEW}:-2:flags=lanczos`, '-c:v', 'libwebp_anim', '-quality', '45', '-compression_level', '5', '-loop', '0', preview]);
-      console.log(device, id, (fs.statSync(out).size / 1e6).toFixed(1) + ' MB', Math.round(fs.statSync(preview).size / 1e3) + ' KB preview', drift ? `LOOP JUMPS (${drift})` : 'loops cleanly');
+      console.log(version, id, (fs.statSync(out).size / 1e6).toFixed(1) + ' MB', Math.round(fs.statSync(preview).size / 1e3) + ' KB preview', drift ? `LOOP JUMPS (${drift})` : 'loops cleanly');
     }
   };
   await Promise.all([work(first), work(await open()), work(await open())]);

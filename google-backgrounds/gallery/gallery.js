@@ -15,9 +15,10 @@ const backgrounds = [
   { id: 'donut-float', name: 'Donut Float', about: 'An axolotl floating in a donut' },
 ];
 
-// Each background has seven full-size files (images) and seven small ones for the gallery (previews).
-const fullFile = (id) => `images/${id}-${device}-${kind}.${kind === 'moving' ? 'gif' : 'jpg'}`;
-const previewFile = (id) => `previews/${id}-${device}-${kind}.${kind === 'moving' ? 'webp' : 'jpg'}`;
+// Each background has twelve full-size files (images) and twelve small ones for the gallery (previews).
+const version = (id) => `${id}-${device}${use === 'google' ? '-google' : ''}-${kind}`;
+const fullFile = (id) => `images/${version(id)}.${kind === 'moving' ? 'gif' : 'jpg'}`;
+const previewFile = (id) => `previews/${version(id)}.${kind === 'moving' ? 'webp' : 'jpg'}`;
 
 // ---------- setup steps ----------
 const saveImage = 'Tap <b>Save</b>, then <b>Save Image</b>. It goes into your Photos.';
@@ -26,22 +27,40 @@ const android = ['Open your <b>Photos</b> or <b>Gallery</b> app and tap your pic
 const chromeApple = [saveImage, 'Open a new tab in <b>Chrome</b>.', 'Tap the <b>pencil</b> at the top of the page.', 'Open the background options and choose <b>Camera Roll</b>.', 'Pick your picture, then tap <b>Save</b>.'];
 const chrome = ['Open a new tab in <b>Chrome</b>.', 'Click <b>Customize Chrome</b> in the bottom corner.', 'Click <b>Change theme</b>, then <b>Upload an image</b>, and choose your picture.'];
 
+const answer = (text) => `<b>Will it move?</b> ${text}`;
+const isStill = answer('No, this is a still picture.');
+const appleGoogle = answer('Only here on this website. Chrome on an iPhone or iPad turns every background into a still picture. It moves behind Google on a computer.');
+
 const setup = {
   computer: {
-    moving: { motion: '<b>Will it move?</b> Yes, behind Google in a new Chrome tab. It stays still as a normal desktop background.', steps: [['Behind Google', chrome]] },
-    still: { motion: '<b>Will it move?</b> No, this is a still picture.', steps: [
-      ['Behind Google', chrome],
-      ['On your desktop', ['Find the picture in your <b>Downloads</b> folder.', 'Right-click it and choose the option to set it as your desktop background or picture.']],
-    ] },
+    google: {
+      moving: { motion: answer('Yes, behind Google in a new Chrome tab.'), steps: [['Behind Google', chrome]] },
+      still: { motion: isStill, steps: [['Behind Google', chrome]] },
+    },
+    wallpaper: {
+      moving: { motion: answer('Not by itself. A moving desktop usually needs a separate app. For an easy wallpaper, choose <b>Still</b>.'), steps: [] },
+      still: { motion: isStill, steps: [['On your desktop', ['Find the picture in your <b>Downloads</b> folder.', 'Right-click it and choose the option to set it as your desktop background or picture.']]] },
+    },
   },
   phone: {
-    moving: { motion: '<b>Will it move?</b> Not by itself. An iPhone needs an app that turns the GIF into a Live Photo first, and it only moves on the Lock Screen. Android often needs a live wallpaper app. For an easy wallpaper, choose <b>Still</b>.', steps: [] },
-    still: { motion: '<b>Will it move?</b> No, this is a still picture.', steps: [['iPhone wallpaper', apple], ['Behind Google on an iPhone', chromeApple], ['Android wallpaper', android]] },
+    google: {
+      moving: { motion: appleGoogle, steps: [['Behind Google on an iPhone', chromeApple]] },
+      still: { motion: isStill, steps: [['Behind Google on an iPhone', chromeApple]] },
+    },
+    wallpaper: {
+      moving: { motion: answer('Not by itself. An iPhone needs an app that turns the GIF into a Live Photo first, and it only moves on the Lock Screen. Android often needs a live wallpaper app. For an easy wallpaper, choose <b>Still</b>.'), steps: [] },
+      still: { motion: isStill, steps: [['iPhone', apple], ['Android', android]] },
+    },
   },
   tablet: {
-    moving: { motion: '<b>Will it move?</b> Not by itself. On an iPad it stays still. An Android tablet often needs a live wallpaper app. For an easy wallpaper, choose <b>Still</b>.', steps: [] },
-    still: { motion: '<b>Will it move?</b> No, this is a still picture. It is square, so you can turn your tablet either way. To put it behind Google, choose <b>For Google</b> instead.', steps: [['iPad', apple], ['Android tablet', android]] },
-    google: { motion: '<b>Will it move?</b> No, this is a still picture. The character is big and off to the side, so Google\'s boxes don\'t hide its face.', steps: [['Behind Google on an iPad', chromeApple]] },
+    google: {
+      moving: { motion: appleGoogle, steps: [['Behind Google on an iPad', chromeApple]] },
+      still: { motion: isStill, steps: [['Behind Google on an iPad', chromeApple]] },
+    },
+    wallpaper: {
+      moving: { motion: answer('Not by itself. On an iPad it stays still. An Android tablet often needs a live wallpaper app. For an easy wallpaper, choose <b>Still</b>.'), steps: [] },
+      still: { motion: isStill + ' It is square, so you can turn your tablet either way.', steps: [['iPad', apple], ['Android tablet', android]] },
+    },
   },
 };
 
@@ -51,16 +70,15 @@ const isIPad = /iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAge
 const isApple = isIPad || /iPhone|iPod/.test(navigator.userAgent);
 const touch = matchMedia('(pointer: coarse)').matches;
 
-// Start on the visitor's own device. Still is easiest for phones and tablets, because their wallpapers don't move.
+// Start on the visitor's own device. Phones and tablets start on Still, because their backgrounds don't move.
 let device = isIPad ? 'tablet' : !touch ? 'computer' : Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet';
+let use = 'google';
 let kind = device !== 'computer' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'moving';
 
 function show() {
-  // Only tablets have the pictures made to fit around Google's boxes.
-  if (device !== 'tablet' && kind === 'google') kind = 'still';
-  document.querySelector('[data-kind=google]').hidden = device !== 'tablet';
   document.body.className = device;
   for (const b of document.querySelectorAll('[data-device]')) b.setAttribute('aria-pressed', b.dataset.device === device);
+  for (const b of document.querySelectorAll('[data-use]')) b.setAttribute('aria-pressed', b.dataset.use === use);
   for (const b of document.querySelectorAll('[data-kind]')) b.setAttribute('aria-pressed', b.dataset.kind === kind);
   $('gallery').replaceChildren(...backgrounds.map((background) => {
     const button = document.createElement('button');
@@ -70,6 +88,7 @@ function show() {
   }));
 }
 for (const b of document.querySelectorAll('[data-device]')) b.onclick = () => { device = b.dataset.device; show(); };
+for (const b of document.querySelectorAll('[data-use]')) b.onclick = () => { use = b.dataset.use; show(); };
 for (const b of document.querySelectorAll('[data-kind]')) b.onclick = () => { kind = b.dataset.kind; show(); };
 
 // ---------- full-screen view ----------
@@ -85,7 +104,7 @@ $('preview').onclick = () => preview($('boxes').hidden);
 
 async function open({ id, name, about }) {
   const url = fullFile(id);
-  const { motion, steps } = setup[device][kind];
+  const { motion, steps } = setup[device][use][kind];
   $('name').textContent = name;
   $('motion').innerHTML = motion;
   $('steps').innerHTML = steps.map(([title, list]) => `<h3>${title}</h3><ol>${list.map((s) => `<li>${s}</li>`).join('')}</ol>`).join('');

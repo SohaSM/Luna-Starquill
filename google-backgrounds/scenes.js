@@ -104,10 +104,13 @@ var LunaScenes = (() => {
   // Where the main character goes: lower right, clear of Google's search box.
   // Square pictures (tablets) keep everything near the middle, because the edges get cropped.
   const isSquare = (w, h) => w / h > 0.8 && w / h < 1.25;
-  // For Google on a tablet, the boxes cover the middle, so characters are bigger with their faces peeking out on the left.
+  // For Google, characters are bigger and stay clear of the boxes: below them on a phone,
+  // and with their faces peeking out on the left on a tablet or computer.
   let spot = null;
   function stage(w, h) {
-    if (spot) return { x: w * spot.x, y: h * spot.y, s: (w / 1250) * spot.zoom };
+    if (spot && w < h * 0.8) return { x: w * 0.5, y: h * 0.77, s: w / 760 };
+    if (spot && isSquare(w, h)) return { x: w * spot.x, y: h * spot.y, s: (w / 1250) * spot.zoom };
+    if (spot) return { x: w * (0.16 + (spot.x - 0.17) * 0.85), y: h * 0.53 + w * (spot.y - 0.45) * 0.85, s: (w / 1250) * spot.zoom * 0.85 };
     if (isSquare(w, h)) return { x: w * 0.5, y: h * 0.61, s: w / 1250 };
     const narrow = w < 760;
     return narrow
@@ -116,7 +119,7 @@ var LunaScenes = (() => {
   }
 
   // Where the small far-away planet goes: upper left, or under the search box on a phone.
-  const far = (w, h) => (spot ? { x: w * 0.8, y: h * 0.27 } : isSquare(w, h) ? { x: w * 0.27, y: h * 0.25 } : w < 760 ? { x: w * 0.24, y: h * 0.45 } : { x: w * 0.16, y: h * 0.3 });
+  const far = (w, h) => (spot && w > h * 0.8 ? { x: w * 0.8, y: h * 0.27 } : isSquare(w, h) ? { x: w * 0.27, y: h * 0.25 } : w < 760 ? { x: w * 0.24, y: h * 0.45 } : { x: w * 0.16, y: h * 0.3 });
 
   // ---------- 1. Box Drifter ----------
   function smallPlanet(c, t) {
